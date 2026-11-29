@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'accounts',
     'core',
     'dashboard',
+    'academics',
 ]
 
 MIDDLEWARE = [
