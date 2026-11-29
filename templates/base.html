@@ -4,27 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} | Online University</title>
+  {% block head %}{% endblock %}
 </head>
 <body>
-  <header>
-    <a href="{% url 'accounts:home' %}">Online University</a>
-    <nav aria-label="Main">
+  <header class="topbar">
+    <a class="brand" href="{% url 'accounts:home' %}">Online University</a>
+    {% if user.is_authenticated %}
+      <nav class="main-nav" aria-label="Main">
+        <ul>
+          {% for section in nav_sections %}
+            <li>
+              <a href="{{ section.url }}"{% if section.active %} aria-current="page"{% endif %}>{{ section.label }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </nav>
+      <div class="account">
+        <a href="{% url 'accounts:profile' %}">{{ user.get_full_name }}</a>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button type="submit">Log out</button>
+        </form>
+      </div>
+    {% else %}
+      <a href="{% url 'accounts:login' %}">Log in</a>
+    {% endif %}
+  </header>
+
+  {% if subnav_links %}
+    <nav class="sub-nav" aria-label="Section">
       <ul>
-        {% if user.is_authenticated %}
-          <li><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
-          <li><a href="{% url 'accounts:profile' %}">Profile</a></li>
+        {% for link in subnav_links %}
           <li>
-            <form method="post" action="{% url 'accounts:logout' %}">
-              {% csrf_token %}
-              <button type="submit">Log out</button>
-            </form>
+            <a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.label }}</a>
           </li>
-        {% else %}
-          <li><a href="{% url 'accounts:login' %}">Log in</a></li>
-        {% endif %}
+        {% endfor %}
       </ul>
     </nav>
-  </header>
+  {% endif %}
 
   {% if messages %}
     <ul class="messages">

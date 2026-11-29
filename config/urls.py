@@ -6,6 +6,7 @@ from django.views.static import serve
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('accounts.urls')),
+    path('', include('dashboard.urls')),
     re_path(
         rf'^{settings.MEDIA_URL.lstrip("/")}(?P<path>.*)$',
         serve,

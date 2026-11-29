@@ -8,7 +8,7 @@ from .forms import EmailAuthenticationForm
 app_name = 'accounts'
 
 urlpatterns = [
-    path('', RedirectView.as_view(pattern_name='accounts:dashboard'), name='home'),
+    path('', RedirectView.as_view(pattern_name='dashboard:home'), name='home'),
     path(
         'login/',
         auth_views.LoginView.as_view(
@@ -19,10 +19,6 @@ urlpatterns = [
         name='login',
     ),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
-    path('dashboard/', views.DashboardRedirectView.as_view(), name='dashboard'),
-    path('dashboard/admin/', views.AdminDashboardView.as_view(), name='admin_dashboard'),
-    path('dashboard/instructor/', views.InstructorDashboardView.as_view(), name='instructor_dashboard'),
-    path('dashboard/student/', views.StudentDashboardView.as_view(), name='student_dashboard'),
     path('profile/', views.ProfileView.as_view(), name='profile'),
     path('profile/edit/', views.ProfileEditView.as_view(), name='profile_edit'),
     path('password/change/', views.PasswordChangeView.as_view(), name='password_change'),
