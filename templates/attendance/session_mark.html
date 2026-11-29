@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance · {{ offering }}{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div>
+      <p class="eyebrow"><a href="{% url 'attendance:session_list' offering.pk %}">{{ offering }}</a></p>
+      <h1>Attendance, {{ session.date|date:"D, j M Y" }}</h1>
+    </div>
+  </header>
+
+  {% if session.topic %}<p class="lead">{{ session.topic }}</p>{% endif %}
+
+  {% if form.rows %}
+    <form method="post" class="form form--wide">
+      {% csrf_token %}
+      <div class="toolbar">
+        <button type="button" class="button button--ghost" data-mark-all="present">Mark everyone present</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Student</th><th scope="col">ID</th><th scope="col">Status</th></tr>
+          </thead>
+          <tbody>
+            {% for enrollment, field in form.rows %}
+              <tr>
+                <td>{{ enrollment.student }}</td>
+                <td>{{ enrollment.student.student_number }}</td>
+                <td>
+                  <fieldset class="status-options">
+                    <legend class="visually-hidden">Status of {{ enrollment.student }}</legend>
+                    {% for radio in field %}
+                      <label class="choice">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+                    {% endfor %}
+                  </fieldset>
+                  {% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button class="button" type="submit">Save attendance</button>
+        <a class="button button--ghost" href="{% url 'attendance:session_list' offering.pk %}">Cancel</a>
+      </div>
+    </form>
+  {% else %}
+    <p class="empty">No students are enrolled in this offering.</p>
+  {% endif %}
+{% endblock %}

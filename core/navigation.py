@@ -33,6 +33,9 @@ SECTIONS = {
             Link('Instructors', 'academics:instructor_list'),
             Link('Students', 'academics:student_list'),
         )),
+        Section('Attendance', (
+            Link('Attendance', 'attendance:review'),
+        )),
     ),
     Role.INSTRUCTOR: (
         DASHBOARD,
@@ -43,7 +46,8 @@ SECTIONS = {
     Role.STUDENT: (
         DASHBOARD,
         Section('Study', (
-            Link('My courses', 'academics:my_courses', '/study/'),
+            Link('My courses', 'academics:my_courses'),
+            Link('Attendance', 'attendance:student_summary', '/study/attendance/'),
         )),
     ),
 }

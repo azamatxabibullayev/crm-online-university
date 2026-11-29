@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <h1>Attendance records</h1>
+  </header>
+
+  <form method="get" class="filters" role="search">
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" type="search" name="q" value="{{ query }}" placeholder="Student, ID or course code">
+    </div>
+    <div class="field">
+      <label for="term">Term</label>
+      <select id="term" name="term">
+        <option value="">All terms</option>
+        {% for term in terms %}
+          <option value="{{ term.pk }}"{% if filters.term == term.pk|stringformat:'s' %} selected{% endif %}>{{ term }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="offering">Offering</label>
+      <select id="offering" name="offering">
+        <option value="">All offerings</option>
+        {% for offering in offerings %}
+          <option value="{{ offering.pk }}"{% if filters.offering == offering.pk|stringformat:'s' %} selected{% endif %}>{{ offering }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">Any status</option>
+        {% for value, label in statuses %}
+          <option value="{{ value }}"{% if filters.status == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="date_from">From</label>
+      <input id="date_from" type="date" name="date_from" value="{{ filters.date_from }}">
+    </div>
+    <div class="field">
+      <label for="date_to">To</label>
+      <input id="date_to" type="date" name="date_to" value="{{ filters.date_to }}">
+    </div>
+    <button class="button" type="submit">Filter</button>
+    <a class="button button--ghost" href="{% url 'attendance:review' %}">Reset</a>
+  </form>
+
+  {% if object_list %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Date</th><th scope="col">Course</th><th scope="col">Group</th><th scope="col">Student</th><th scope="col">Status</th></tr>
+        </thead>
+        <tbody>
+          {% for record in object_list %}
+            <tr>
+              <td>{{ record.session.date|date:"j M Y" }}</td>
+              <td>{{ record.session.offering.course.code }}</td>
+              <td>{{ record.session.offering.group_name }}</td>
+              <td>{{ record.enrollment.student }}</td>
+              <td><span class="tag tag--{{ record.status }}">{{ record.get_status_display }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'includes/pagination.html' %}
+  {% else %}
+    <p class="empty">No attendance records match.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}My attendance{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <h1>My attendance</h1>
+  </header>
+
+  <dl class="facts">
+    <div><dt>Overall attendance</dt><dd>{{ overall.rate|percent }}</dd></div>
+    <div><dt>Present or late</dt><dd>{{ overall.attended }}</dd></div>
+    <div><dt>Absent</dt><dd>{{ overall.absent }}</dd></div>
+    <div><dt>Excused</dt><dd>{{ overall.excused }}</dd></div>
+  </dl>
+  <p class="help">Present and late count as attended. Excused sessions are left out of the percentage.</p>
+
+  {% if rows %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Course</th><th scope="col">Term</th><th scope="col" class="num">Present</th><th scope="col" class="num">Late</th>
+            <th scope="col" class="num">Absent</th><th scope="col" class="num">Excused</th><th scope="col" class="num">Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for offering, tally in rows %}
+            <tr>
+              <td><a href="{% url 'attendance:student_detail' offering.pk %}">{{ offering.course }}</a></td>
+              <td>{{ offering.term.name }}</td>
+              <td class="num">{{ tally.present|default:0 }}</td>
+              <td class="num">{{ tally.late|default:0 }}</td>
+              <td class="num">{{ tally.absent|default:0 }}</td>
+              <td class="num">{{ tally.excused|default:0 }}</td>
+              <td class="num">{{ tally.rate|percent }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">You are not enrolled in any course yet.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Sessions · {{ offering }}{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div>
+      <p class="eyebrow"><a href="{% url 'academics:teaching_offering' offering.pk %}">{{ offering }}</a></p>
+      <h1>Class sessions</h1>
+    </div>
+    <a class="button" href="{% url 'attendance:session_create' offering.pk %}">New session</a>
+  </header>
+
+  {% if object_list %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Date</th><th scope="col">Topic</th><th scope="col">Attendance</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for session in object_list %}
+            <tr>
+              <td>{{ session.date|date:"D, j M Y" }}</td>
+              <td>{{ session.topic|default:"—" }}</td>
+              <td>
+                {% if session.marked %}
+                  <span class="tag tag--approved">Marked {{ session.marked }} / {{ enrolled }}</span>
+                {% else %}
+                  <span class="tag tag--pending">Not marked</span>
+                {% endif %}
+              </td>
+              <td class="row-actions">
+                <a href="{% url 'attendance:session_mark' session.pk %}">{% if session.marked %}Edit attendance{% else %}Take attendance{% endif %}</a>
+                <a href="{% url 'attendance:session_update' session.pk %}">Edit session</a>
+                <a href="{% url 'attendance:session_delete' session.pk %}">Delete</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'includes/pagination.html' %}
+  {% else %}
+    <p class="empty">No sessions yet. Create the first one to take attendance.</p>
+  {% endif %}
+{% endblock %}

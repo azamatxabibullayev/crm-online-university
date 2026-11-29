@@ -8,6 +8,9 @@
       <p class="eyebrow">{{ offering.term.name }}</p>
       <h1>{{ offering.course.code }} · {{ offering.group_name }}</h1>
     </div>
+    <div class="page-actions">
+      <a class="button" href="{% url 'attendance:session_list' offering.pk %}">Sessions and attendance</a>
+    </div>
   </header>
 
   <dl class="facts">
