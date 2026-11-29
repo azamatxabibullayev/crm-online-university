@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Instructors{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <h1>Instructors</h1>
+    <a class="button" href="{% url 'academics:instructor_create' %}">New instructor</a>
+  </header>
+
+  <form method="get" class="filters" role="search">
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" type="search" name="q" value="{{ query }}" placeholder="Name, email or department">
+    </div>
+    <button class="button" type="submit">Search</button>
+    <a class="button button--ghost" href="{% url 'academics:instructor_list' %}">Reset</a>
+  </form>
+
+  {% if object_list %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name</th><th scope="col">Email</th><th scope="col">Department</th><th scope="col">Position</th>
+            <th scope="col" class="num">Offerings</th><th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for instructor in object_list %}
+            <tr>
+              <td>{{ instructor.user.get_full_name }}</td>
+              <td>{{ instructor.user.email }}</td>
+              <td>{{ instructor.department }}</td>
+              <td>{{ instructor.position }}</td>
+              <td class="num">{{ instructor.offering_count }}</td>
+              <td class="row-actions">
+                <a href="{% url 'academics:instructor_update' instructor.pk %}">Edit</a>
+                <form method="post" action="{% url 'academics:instructor_resend' instructor.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="link-button">Resend setup link</button>
+                </form>
+                <a href="{% url 'academics:instructor_delete' instructor.pk %}">Delete</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'includes/pagination.html' %}
+  {% else %}
+    <p class="empty">No instructors found.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Offerings{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <h1>Course offerings</h1>
+    <a class="button" href="{% url 'academics:offering_create' %}">New offering</a>
+  </header>
+
+  <form method="get" class="filters" role="search">
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" type="search" name="q" value="{{ query }}" placeholder="Course or group">
+    </div>
+    <div class="field">
+      <label for="term">Term</label>
+      <select id="term" name="term">
+        <option value="">All terms</option>
+        {% for term in terms %}
+          <option value="{{ term.pk }}"{% if filters.term == term.pk|stringformat:'s' %} selected{% endif %}>{{ term }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="program">Program</label>
+      <select id="program" name="program">
+        <option value="">All programs</option>
+        {% for program in programs %}
+          <option value="{{ program.pk }}"{% if filters.program == program.pk|stringformat:'s' %} selected{% endif %}>{{ program }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="instructor">Instructor</label>
+      <select id="instructor" name="instructor">
+        <option value="">All instructors</option>
+        {% for instructor in instructors %}
+          <option value="{{ instructor.pk }}"{% if filters.instructor == instructor.pk|stringformat:'s' %} selected{% endif %}>{{ instructor }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button" type="submit">Filter</button>
+    <a class="button button--ghost" href="{% url 'academics:offering_list' %}">Reset</a>
+  </form>
+
+  {% if object_list %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Course</th><th scope="col">Group</th><th scope="col">Term</th><th scope="col">Instructor</th>
+            <th scope="col" class="num">Enrolled</th><th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for offering in object_list %}
+            <tr>
+              <td><a href="{% url 'academics:offering_detail' offering.pk %}">{{ offering.course }}</a></td>
+              <td>{{ offering.group_name }}</td>
+              <td>{{ offering.term.name }}</td>
+              <td>{{ offering.instructor }}</td>
+              <td class="num">{{ offering.enrolled }} / {{ offering.capacity }}</td>
+              <td class="row-actions">
+                <a href="{% url 'academics:offering_update' offering.pk %}">Edit</a>
+                <a href="{% url 'academics:offering_delete' offering.pk %}">Delete</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'includes/pagination.html' %}
+  {% else %}
+    <p class="empty">No offerings found.</p>
+  {% endif %}
+{% endblock %}

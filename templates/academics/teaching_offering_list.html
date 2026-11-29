@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}My courses{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <h1>My courses</h1>
+  </header>
+
+  <form method="get" class="filters" role="search">
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" type="search" name="q" value="{{ query }}" placeholder="Course or group">
+    </div>
+    <div class="field">
+      <label for="term">Term</label>
+      <select id="term" name="term">
+        <option value="">All terms</option>
+        {% for term in terms %}
+          <option value="{{ term.pk }}"{% if selected_term == term.pk|stringformat:'s' %} selected{% endif %}>{{ term }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button" type="submit">Filter</button>
+  </form>
+
+  {% if object_list %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Course</th><th scope="col">Group</th><th scope="col">Term</th><th scope="col" class="num">Students</th></tr>
+        </thead>
+        <tbody>
+          {% for offering in object_list %}
+            <tr>
+              <td><a href="{% url 'academics:teaching_offering' offering.pk %}">{{ offering.course }}</a></td>
+              <td>{{ offering.group_name }}</td>
+              <td>{{ offering.term.name }}</td>
+              <td class="num">{{ offering.enrolled }} / {{ offering.capacity }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'includes/pagination.html' %}
+  {% else %}
+    <p class="empty">You have no course offerings for the selected term.</p>
+  {% endif %}
+{% endblock %}

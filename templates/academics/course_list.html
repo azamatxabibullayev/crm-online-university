@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Courses{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <h1>Courses</h1>
+    <a class="button" href="{% url 'academics:course_create' %}">New course</a>
+  </header>
+
+  <form method="get" class="filters" role="search">
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" type="search" name="q" value="{{ query }}" placeholder="Code or name">
+    </div>
+    <div class="field">
+      <label for="program">Program</label>
+      <select id="program" name="program">
+        <option value="">All programs</option>
+        {% for program in programs %}
+          <option value="{{ program.pk }}"{% if filters.program == program.pk|stringformat:'s' %} selected{% endif %}>{{ program }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button" type="submit">Filter</button>
+    <a class="button button--ghost" href="{% url 'academics:course_list' %}">Reset</a>
+  </form>
+
+  {% if object_list %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Program</th><th scope="col" class="num">Credits</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+        </thead>
+        <tbody>
+          {% for course in object_list %}
+            <tr>
+              <td>{{ course.code }}</td>
+              <td>{{ course.name }}</td>
+              <td>{{ course.program.name }}</td>
+              <td class="num">{{ course.credits }}</td>
+              <td class="row-actions">
+                <a href="{% url 'academics:course_update' course.pk %}">Edit</a>
+                <a href="{% url 'academics:course_delete' course.pk %}">Delete</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'includes/pagination.html' %}
+  {% else %}
+    <p class="empty">No courses found.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ offering }}{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ offering.term.name }}</p>
+      <h1>{{ offering.course.code }} · {{ offering.group_name }}</h1>
+    </div>
+  </header>
+
+  <dl class="facts">
+    <div><dt>Course</dt><dd>{{ offering.course.name }}</dd></div>
+    <div><dt>Credits</dt><dd>{{ offering.course.credits }}</dd></div>
+    <div><dt>Students</dt><dd>{{ enrollments|length }} of {{ offering.capacity }}</dd></div>
+  </dl>
+
+  <section class="block" aria-labelledby="students-heading">
+    <h2 id="students-heading">Students</h2>
+    {% if enrollments %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Student</th><th scope="col">ID</th><th scope="col">Email</th><th scope="col">Program</th></tr>
+          </thead>
+          <tbody>
+            {% for enrollment in enrollments %}
+              <tr>
+                <td>{{ enrollment.student }}</td>
+                <td>{{ enrollment.student.student_number }}</td>
+                <td>{{ enrollment.student.user.email }}</td>
+                <td>{{ enrollment.student.program.name }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty">No students are enrolled yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}

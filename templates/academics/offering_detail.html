@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ offering }}{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ offering.term.name }}</p>
+      <h1>{{ offering.course.code }} · {{ offering.group_name }}</h1>
+    </div>
+    <div class="page-actions">
+      <a class="button button--ghost" href="{% url 'academics:offering_update' offering.pk %}">Edit</a>
+      <a class="button button--ghost" href="{% url 'academics:offering_delete' offering.pk %}">Delete</a>
+    </div>
+  </header>
+
+  <dl class="facts">
+    <div><dt>Course</dt><dd>{{ offering.course.name }}</dd></div>
+    <div><dt>Program</dt><dd>{{ offering.course.program.name }}</dd></div>
+    <div><dt>Instructor</dt><dd>{{ offering.instructor }}</dd></div>
+    <div><dt>Credits</dt><dd>{{ offering.course.credits }}</dd></div>
+    <div><dt>Seats</dt><dd>{{ enrollments|length }} of {{ offering.capacity }} taken</dd></div>
+  </dl>
+
+  <section class="block" aria-labelledby="enroll-heading">
+    <h2 id="enroll-heading">Enroll students</h2>
+    {% if seats_left > 0 %}
+      <form method="post" action="{% url 'academics:offering_enroll' offering.pk %}" class="filters">
+        {% csrf_token %}
+        {% include 'includes/form_fields.html' with form=enroll_form %}
+        <button class="button" type="submit">Enroll</button>
+      </form>
+      <p class="help">All students of the chosen program (and admission term) are enrolled until the seats run out.</p>
+    {% else %}
+      <p class="notice notice--warning">This offering is full.</p>
+    {% endif %}
+  </section>
+
+  <section class="block" aria-labelledby="students-heading">
+    <h2 id="students-heading">Enrolled students</h2>
+    {% if enrollments %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Student</th><th scope="col">ID</th><th scope="col">Program</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+          </thead>
+          <tbody>
+            {% for enrollment in enrollments %}
+              <tr>
+                <td>{{ enrollment.student }}</td>
+                <td>{{ enrollment.student.student_number }}</td>
+                <td>{{ enrollment.student.program.name }}</td>
+                <td class="row-actions"><a href="{% url 'academics:enrollment_remove' offering.pk enrollment.pk %}">Remove</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty">No students are enrolled yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}

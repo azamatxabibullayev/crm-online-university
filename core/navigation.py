@@ -21,7 +21,29 @@ DASHBOARD = Section('Overview', (
 ))
 
 SECTIONS = {
-    Role.ADMIN: (DASHBOARD,),
-    Role.INSTRUCTOR: (DASHBOARD,),
-    Role.STUDENT: (DASHBOARD,),
+    Role.ADMIN: (
+        DASHBOARD,
+        Section('Academics', (
+            Link('Programs', 'academics:program_list'),
+            Link('Courses', 'academics:course_list'),
+            Link('Terms', 'academics:term_list'),
+            Link('Offerings', 'academics:offering_list'),
+        )),
+        Section('People', (
+            Link('Instructors', 'academics:instructor_list'),
+            Link('Students', 'academics:student_list'),
+        )),
+    ),
+    Role.INSTRUCTOR: (
+        DASHBOARD,
+        Section('Teaching', (
+            Link('My courses', 'academics:teaching_offerings', '/teaching/'),
+        )),
+    ),
+    Role.STUDENT: (
+        DASHBOARD,
+        Section('Study', (
+            Link('My courses', 'academics:my_courses', '/study/'),
+        )),
+    ),
 }

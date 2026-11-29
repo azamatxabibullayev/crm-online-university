@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Students{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <h1>Students</h1>
+    <a class="button" href="{% url 'academics:student_create' %}">New student</a>
+  </header>
+
+  <form method="get" class="filters" role="search">
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" type="search" name="q" value="{{ query }}" placeholder="Name, email or student ID">
+    </div>
+    <div class="field">
+      <label for="program">Program</label>
+      <select id="program" name="program">
+        <option value="">All programs</option>
+        {% for program in programs %}
+          <option value="{{ program.pk }}"{% if filters.program == program.pk|stringformat:'s' %} selected{% endif %}>{{ program }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="term">Admitted in</label>
+      <select id="term" name="term">
+        <option value="">Any term</option>
+        {% for term in terms %}
+          <option value="{{ term.pk }}"{% if filters.term == term.pk|stringformat:'s' %} selected{% endif %}>{{ term }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button" type="submit">Filter</button>
+    <a class="button button--ghost" href="{% url 'academics:student_list' %}">Reset</a>
+  </form>
+
+  {% if object_list %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name</th><th scope="col">ID</th><th scope="col">Email</th><th scope="col">Program</th>
+            <th scope="col">Admitted</th><th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in object_list %}
+            <tr>
+              <td>{{ student.user.get_full_name }}</td>
+              <td>{{ student.student_number }}</td>
+              <td>{{ student.user.email }}</td>
+              <td>{{ student.program.name }}</td>
+              <td>{{ student.admission_term.name }}</td>
+              <td class="row-actions">
+                <a href="{% url 'academics:student_update' student.pk %}">Edit</a>
+                <form method="post" action="{% url 'academics:student_resend' student.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="link-button">Resend setup link</button>
+                </form>
+                <a href="{% url 'academics:student_delete' student.pk %}">Delete</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'includes/pagination.html' %}
+  {% else %}
+    <p class="empty">No students found.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}My courses{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <h1>My courses</h1>
+  </header>
+
+  <dl class="facts">
+    <div><dt>Program</dt><dd>{{ student.program.name }}</dd></div>
+    <div><dt>Student ID</dt><dd>{{ student.student_number }}</dd></div>
+    <div><dt>Admitted</dt><dd>{{ student.admission_term.name }}</dd></div>
+    <div><dt>Current term</dt><dd>{{ term.name|default:"Not set" }}</dd></div>
+  </dl>
+
+  <section class="block" aria-labelledby="courses-heading">
+    <h2 id="courses-heading">Courses this term</h2>
+    {% if offerings %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Course</th><th scope="col">Group</th><th scope="col">Instructor</th><th scope="col" class="num">Credits</th></tr>
+          </thead>
+          <tbody>
+            {% for offering in offerings %}
+              <tr>
+                <td>{{ offering.course }}</td>
+                <td>{{ offering.group_name }}</td>
+                <td>{{ offering.instructor }}</td>
+                <td class="num">{{ offering.course.credits }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% elif term %}
+      <p class="empty">You are not enrolled in any course this term.</p>
+    {% else %}
+      <p class="empty">No current term is set yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}
