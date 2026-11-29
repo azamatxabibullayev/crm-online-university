@@ -1,0 +1,8 @@
+{% autoescape off %}Hello {{ user.first_name }},
+
+Use the link below to choose a new password for your Online University account:
+
+{{ protocol }}://{{ domain }}{% url 'accounts:password_reset_confirm' uidb64=uid token=token %}
+
+If you did not ask for this, you can ignore this email.
+{% endautoescape %}

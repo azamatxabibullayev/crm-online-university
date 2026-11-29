@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+  <h1>Profile</h1>
+
+  {% if user.avatar %}
+    <img src="{{ user.avatar.url }}" alt="Avatar of {{ user.get_full_name }}" width="128" height="128">
+  {% endif %}
+
+  <dl>
+    <dt>Name</dt>
+    <dd>{{ user.get_full_name }}</dd>
+    <dt>Email</dt>
+    <dd>{{ user.email }}</dd>
+    <dt>Phone</dt>
+    <dd>{{ user.phone|default:"Not provided" }}</dd>
+    <dt>Role</dt>
+    <dd>{{ user.get_role_display }}</dd>
+  </dl>
+
+  <p>
+    <a href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+    <a href="{% url 'accounts:password_change' %}">Change password</a>
+  </p>
+{% endblock %}

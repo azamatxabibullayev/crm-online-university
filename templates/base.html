@@ -12,6 +12,7 @@
       <ul>
         {% if user.is_authenticated %}
           <li><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+          <li><a href="{% url 'accounts:profile' %}">Profile</a></li>
           <li>
             <form method="post" action="{% url 'accounts:logout' %}">
               {% csrf_token %}
