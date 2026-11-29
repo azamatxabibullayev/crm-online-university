@@ -42,7 +42,7 @@ MIDDLEWARE = [
     'student_management_app.LoginCheckMiddleWare.LoginCheckMiddleWare',
 ]
 
-ROOT_URLCONF = 'crm-university.urls'
+ROOT_URLCONF = 'config.urls'
 
 TEMPLATES = [
     {
@@ -60,7 +60,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'crm-university.wsgi.application'
+WSGI_APPLICATION = 'config.wsgi.application'
 
 
 # Database
