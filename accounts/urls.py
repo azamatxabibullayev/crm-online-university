@@ -3,6 +3,7 @@ from django.urls import path, reverse_lazy
 from django.views.generic import RedirectView
 
 from . import views
+from .forms import EmailAuthenticationForm
 
 app_name = 'accounts'
 
@@ -10,7 +11,11 @@ urlpatterns = [
     path('', RedirectView.as_view(pattern_name='accounts:dashboard'), name='home'),
     path(
         'login/',
-        auth_views.LoginView.as_view(template_name='accounts/login.html', redirect_authenticated_user=True),
+        auth_views.LoginView.as_view(
+            template_name='accounts/login.html',
+            authentication_form=EmailAuthenticationForm,
+            redirect_authenticated_user=True,
+        ),
         name='login',
     ),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),

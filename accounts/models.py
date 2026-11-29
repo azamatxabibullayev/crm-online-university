@@ -31,5 +31,9 @@ class User(AbstractUser):
 
     objects = UserManager()
 
+    def clean(self):
+        super().clean()
+        self.email = self.email.lower()
+
     def __str__(self):
         return self.email
