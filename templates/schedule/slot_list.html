@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Class times{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div>
+      <p class="eyebrow"><a href="{% url 'schedule:week' %}">Weekly schedule</a></p>
+      <h1>Class times</h1>
+    </div>
+    <a class="button" href="{% url 'schedule:slot_create' %}">New class time</a>
+  </header>
+
+  <form method="get" class="filters" role="search">
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" type="search" name="q" value="{{ query }}" placeholder="Room or course">
+    </div>
+    <div class="field">
+      <label for="offering">Offering</label>
+      <select id="offering" name="offering">
+        <option value="">All offerings</option>
+        {% for offering in offerings %}
+          <option value="{{ offering.pk }}"{% if filters.offering == offering.pk|stringformat:'s' %} selected{% endif %}>{{ offering }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="weekday">Day</label>
+      <select id="weekday" name="weekday">
+        <option value="">Any day</option>
+        {% for value, label in weekdays %}
+          <option value="{{ value }}"{% if filters.weekday == value|stringformat:'s' %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button" type="submit">Filter</button>
+    <a class="button button--ghost" href="{% url 'schedule:slot_list' %}">Reset</a>
+  </form>
+
+  {% if object_list %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Course</th><th scope="col">Group</th><th scope="col">Day</th><th scope="col">Time</th>
+            <th scope="col">Room</th><th scope="col">Instructor</th><th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for slot in object_list %}
+            <tr>
+              <td>{{ slot.offering.course.code }}</td>
+              <td>{{ slot.offering.group_name }}</td>
+              <td>{{ slot.get_weekday_display }}</td>
+              <td>{{ slot.start_time|time:"H:i" }}–{{ slot.end_time|time:"H:i" }}</td>
+              <td>{{ slot.room }}</td>
+              <td>{{ slot.offering.instructor }}</td>
+              <td class="row-actions">
+                <a href="{% url 'schedule:slot_update' slot.pk %}">Edit</a>
+                <a href="{% url 'schedule:slot_delete' slot.pk %}">Delete</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'includes/pagination.html' %}
+  {% else %}
+    <p class="empty">No class times found.</p>
+  {% endif %}
+{% endblock %}
