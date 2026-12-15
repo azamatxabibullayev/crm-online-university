@@ -9,6 +9,7 @@ urlpatterns = [
     path('', include('dashboard.urls')),
     path('', include('academics.urls')),
     path('', include('attendance.urls')),
+    path('', include('grades.urls')),
     re_path(
         rf'^{settings.MEDIA_URL.lstrip("/")}(?P<path>.*)$',
         serve,

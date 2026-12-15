@@ -5,4 +5,29 @@
 {% block content %}
   <h1>Instructor dashboard</h1>
   <p>Signed in as {{ user.get_full_name }}.</p>
+
+  <section class="block" aria-labelledby="grading-heading">
+    <h2 id="grading-heading">Grading this term</h2>
+    {% if grading %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Course</th><th scope="col">Group</th><th scope="col" class="num">Assessments</th><th scope="col" class="num">Scores missing</th></tr>
+          </thead>
+          <tbody>
+            {% for offering, components, missing in grading %}
+              <tr>
+                <td><a href="{% url 'grades:gradebook' offering.pk %}">{{ offering.course }}</a></td>
+                <td>{{ offering.group_name }}</td>
+                <td class="num">{{ components }}</td>
+                <td class="num">{{ missing }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty">You have no courses in the current term.</p>
+    {% endif %}
+  </section>
 {% endblock %}

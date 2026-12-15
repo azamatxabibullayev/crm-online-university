@@ -36,6 +36,9 @@ SECTIONS = {
         Section('Attendance', (
             Link('Attendance', 'attendance:review'),
         )),
+        Section('Grades', (
+            Link('Grades', 'grades:offering_list', '/manage/grades/'),
+        )),
     ),
     Role.INSTRUCTOR: (
         DASHBOARD,
@@ -48,6 +51,7 @@ SECTIONS = {
         Section('Study', (
             Link('My courses', 'academics:my_courses'),
             Link('Attendance', 'attendance:student_summary', '/study/attendance/'),
+            Link('Grades', 'grades:student_results', '/study/grades/'),
         )),
     ),
 }

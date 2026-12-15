@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Grades · {{ offering }}{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">
+        {% if editable %}<a href="{% url 'academics:teaching_offering' offering.pk %}">{{ offering }}</a>{% else %}<a href="{% url 'academics:offering_detail' offering.pk %}">{{ offering }}</a>{% endif %}
+      </p>
+      <h1>Gradebook</h1>
+    </div>
+    {% if editable %}
+      <div class="page-actions">
+        <a class="button" href="{% url 'grades:assessment_create' offering.pk %}">New assessment</a>
+      </div>
+    {% endif %}
+  </header>
+
+  <dl class="facts">
+    <div><dt>Assessments</dt><dd>{{ assessments|length }}</dd></div>
+    <div><dt>Weight assigned</dt><dd>{{ total_weight }}% of 100%</dd></div>
+    <div><dt>Students</dt><dd>{{ rows|length }}</dd></div>
+  </dl>
+
+  <section class="block" aria-labelledby="assessments-heading">
+    <h2 id="assessments-heading">Assessments</h2>
+    {% if assessments %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Title</th><th scope="col">Kind</th><th scope="col" class="num">Weight</th>
+              <th scope="col" class="num">Max score</th><th scope="col">Due</th>
+              {% if editable %}<th scope="col"><span class="visually-hidden">Actions</span></th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for assessment in assessments %}
+              <tr>
+                <td>{{ assessment.title }}</td>
+                <td>{{ assessment.get_kind_display }}</td>
+                <td class="num">{{ assessment.weight }}%</td>
+                <td class="num">{{ assessment.max_score|score }}</td>
+                <td>{{ assessment.due_date|date:"j M Y"|default:"—" }}</td>
+                {% if editable %}
+                  <td class="row-actions">
+                    <a href="{% url 'grades:grade_entry' assessment.pk %}">Enter scores</a>
+                    <a href="{% url 'grades:assessment_update' assessment.pk %}">Edit</a>
+                    <a href="{% url 'grades:assessment_delete' assessment.pk %}">Delete</a>
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty">No assessments yet.{% if editable %} Add the first one to start grading.{% endif %}</p>
+    {% endif %}
+  </section>
+
+  <section class="block" aria-labelledby="results-heading">
+    <h2 id="results-heading">Results</h2>
+    {% if rows and assessments %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Student</th>
+              {% for assessment in assessments %}
+                <th scope="col" class="num">{{ assessment.title }} <span class="help">/ {{ assessment.max_score|score }}</span></th>
+              {% endfor %}
+              <th scope="col" class="num">Graded work</th><th scope="col" class="num">Overall</th><th scope="col">Letter</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for enrollment, result in rows %}
+              <tr>
+                <td>{{ enrollment.student }}</td>
+                {% for assessment, value in result.entries %}
+                  <td class="num">{{ value|score }}</td>
+                {% endfor %}
+                <td class="num">{{ result.graded_percent|percent }}</td>
+                <td class="num">{{ result.overall_percent|percent }}</td>
+                <td>{{ result.letter|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="help">Graded work is the weighted result over the assessments that already have a score. Overall counts missing scores as zero. The letter follows the graded work percentage.</p>
+    {% elif not rows %}
+      <p class="empty">No students are enrolled in this offering.</p>
+    {% else %}
+      <p class="empty">Results appear once assessments are added.</p>
+    {% endif %}
+  </section>
+{% endblock %}

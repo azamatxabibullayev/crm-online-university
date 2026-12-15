@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}My grades{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <h1>My grades</h1>
+  </header>
+
+  {% for enrollment, result in rows %}
+    <section class="block" aria-labelledby="course-{{ enrollment.pk }}">
+      <h2 id="course-{{ enrollment.pk }}">{{ enrollment.offering.course }} <span class="help">{{ enrollment.offering.term.name }}</span></h2>
+      <dl class="facts">
+        <div><dt>Graded work</dt><dd>{{ result.graded_percent|percent }}</dd></div>
+        <div><dt>Overall</dt><dd>{{ result.overall_percent|percent }}</dd></div>
+        <div><dt>Letter</dt><dd>{{ result.letter|default:"—" }}</dd></div>
+      </dl>
+      {% if result.entries %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Assessment</th><th scope="col">Kind</th><th scope="col" class="num">Weight</th>
+                <th scope="col" class="num">Score</th><th scope="col">Due</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for assessment, value in result.entries %}
+                <tr>
+                  <td>{{ assessment.title }}</td>
+                  <td>{{ assessment.get_kind_display }}</td>
+                  <td class="num">{{ assessment.weight }}%</td>
+                  <td class="num">{{ value|score }} / {{ assessment.max_score|score }}</td>
+                  <td>{{ assessment.due_date|date:"j M Y"|default:"—" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="empty">No assessments have been set for this course yet.</p>
+      {% endif %}
+    </section>
+  {% empty %}
+    <p class="empty">You are not enrolled in any course yet.</p>
+  {% endfor %}
+  <p class="help">Graded work is the weighted result over the assessments that already have a score. Overall counts missing scores as zero.</p>
+{% endblock %}

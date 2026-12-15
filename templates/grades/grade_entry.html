@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load ui %}
+
+{% block title %}Scores · {{ assessment.title }}{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div>
+      <p class="eyebrow"><a href="{% url 'grades:gradebook' offering.pk %}">{{ offering }}</a></p>
+      <h1>{{ assessment.title }}</h1>
+    </div>
+  </header>
+
+  <dl class="facts">
+    <div><dt>Kind</dt><dd>{{ assessment.get_kind_display }}</dd></div>
+    <div><dt>Weight</dt><dd>{{ assessment.weight }}%</dd></div>
+    <div><dt>Max score</dt><dd>{{ assessment.max_score|score }}</dd></div>
+  </dl>
+
+  {% if form.forms %}
+    <form method="post" class="form form--wide">
+      {% csrf_token %}
+      {{ form.management_form }}
+      {% if form.non_form_errors %}
+        <div class="form-errors" role="alert">
+          {% for error in form.non_form_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Student</th><th scope="col">ID</th><th scope="col" class="num">Score (max {{ assessment.max_score|score }})</th></tr>
+          </thead>
+          <tbody>
+            {% for row in form %}
+              <tr>
+                <td>{{ row.student_enrollment.student }}</td>
+                <td>{{ row.student_enrollment.student.student_number }}</td>
+                <td class="num">
+                  {{ row.enrollment }}
+                  <label class="visually-hidden" for="{{ row.score.id_for_label }}">Score of {{ row.student_enrollment.student }}</label>
+                  {{ row.score }}
+                  {% for error in row.enrollment.errors %}<p class="error">{{ error }}</p>{% endfor %}
+                  {% for error in row.score.errors %}<p class="error">{{ error }}</p>{% endfor %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="help">Leave a score empty if the student has not been graded yet.</p>
+      <div class="actions">
+        <button class="button" type="submit">Save scores</button>
+        <a class="button button--ghost" href="{% url 'grades:gradebook' offering.pk %}">Cancel</a>
+      </div>
+    </form>
+  {% else %}
+    <p class="empty">No students are enrolled in this offering.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Grades{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <h1>Grades by offering</h1>
+  </header>
+
+  <form method="get" class="filters" role="search">
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" type="search" name="q" value="{{ query }}" placeholder="Course or group">
+    </div>
+    <div class="field">
+      <label for="term">Term</label>
+      <select id="term" name="term">
+        <option value="">All terms</option>
+        {% for term in terms %}
+          <option value="{{ term.pk }}"{% if filters.term == term.pk|stringformat:'s' %} selected{% endif %}>{{ term }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button" type="submit">Filter</button>
+    <a class="button button--ghost" href="{% url 'grades:offering_list' %}">Reset</a>
+  </form>
+
+  {% if object_list %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Course</th><th scope="col">Group</th><th scope="col">Term</th><th scope="col">Instructor</th>
+            <th scope="col" class="num">Students</th><th scope="col" class="num">Assessments</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for offering in object_list %}
+            <tr>
+              <td><a href="{% url 'grades:admin_gradebook' offering.pk %}">{{ offering.course }}</a></td>
+              <td>{{ offering.group_name }}</td>
+              <td>{{ offering.term.name }}</td>
+              <td>{{ offering.instructor }}</td>
+              <td class="num">{{ offering.enrolled }}</td>
+              <td class="num">{{ offering.components }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'includes/pagination.html' %}
+  {% else %}
+    <p class="empty">No offerings found.</p>
+  {% endif %}
+{% endblock %}

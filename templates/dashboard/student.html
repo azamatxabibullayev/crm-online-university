@@ -1,8 +1,34 @@
 {% extends 'base.html' %}
+{% load ui %}
 
 {% block title %}Student dashboard{% endblock %}
 
 {% block content %}
   <h1>Student dashboard</h1>
   <p>Signed in as {{ user.get_full_name }}.</p>
+
+  <section class="block" aria-labelledby="standing-heading">
+    <h2 id="standing-heading">Grades this term</h2>
+    {% if standing %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Course</th><th scope="col" class="num">Graded work</th><th scope="col">Letter</th></tr>
+          </thead>
+          <tbody>
+            {% for enrollment, result in standing %}
+              <tr>
+                <td>{{ enrollment.offering.course }}</td>
+                <td class="num">{{ result.graded_percent|percent }}</td>
+                <td>{{ result.letter|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p><a href="{% url 'grades:student_results' %}">All grades</a></p>
+    {% else %}
+      <p class="empty">You are not enrolled in any course this term.</p>
+    {% endif %}
+  </section>
 {% endblock %}
