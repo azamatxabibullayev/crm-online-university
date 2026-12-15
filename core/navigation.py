@@ -20,6 +20,14 @@ DASHBOARD = Section('Overview', (
     Link('Dashboard', 'dashboard:home', '/dashboard/'),
 ))
 
+ANALYTICS = Section('Analytics', (
+    Link('Analytics', 'analytics:overview', '/analytics/'),
+))
+
+SCHEDULE = Section('Schedule', (
+    Link('Weekly schedule', 'schedule:week', '/schedule/'),
+))
+
 SECTIONS = {
     Role.ADMIN: (
         DASHBOARD,
@@ -33,15 +41,16 @@ SECTIONS = {
             Link('Instructors', 'academics:instructor_list'),
             Link('Students', 'academics:student_list'),
         )),
-        Section('Attendance', (
+        Section('Records', (
             Link('Attendance', 'attendance:review'),
-        )),
-        Section('Grades', (
             Link('Grades', 'grades:offering_list', '/manage/grades/'),
-        )),
-        Section('Requests', (
             Link('Requests', 'studentrequests:review_list', '/review/requests/'),
         )),
+        Section('Schedule', (
+            Link('Weekly schedule', 'schedule:week', '/schedule/'),
+            Link('Class times', 'schedule:slot_list', '/schedule/manage/'),
+        )),
+        ANALYTICS,
     ),
     Role.INSTRUCTOR: (
         DASHBOARD,
@@ -49,6 +58,8 @@ SECTIONS = {
             Link('My courses', 'academics:teaching_offerings', '/teaching/'),
             Link('Requests', 'studentrequests:review_list', '/review/requests/'),
         )),
+        SCHEDULE,
+        ANALYTICS,
     ),
     Role.STUDENT: (
         DASHBOARD,
@@ -58,5 +69,7 @@ SECTIONS = {
             Link('Grades', 'grades:student_results', '/study/grades/'),
             Link('Requests', 'studentrequests:my_list', '/study/requests/'),
         )),
+        SCHEDULE,
+        ANALYTICS,
     ),
 }

@@ -8,7 +8,10 @@
       <p class="eyebrow"><a href="{% url 'academics:teaching_offering' offering.pk %}">{{ offering }}</a></p>
       <h1>Class sessions</h1>
     </div>
-    <a class="button" href="{% url 'attendance:session_create' offering.pk %}">New session</a>
+    <div class="page-actions">
+      <a class="button" href="{% url 'attendance:session_create' offering.pk %}">New session</a>
+      <a class="button button--ghost" href="{% url 'exports:attendance' offering.pk %}">Export CSV</a>
+    </div>
   </header>
 
   {% if object_list %}

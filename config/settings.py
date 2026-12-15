@@ -50,6 +50,9 @@ INSTALLED_APPS = [
     'grades',
     'notifications',
     'studentrequests',
+    'schedule',
+    'analytics',
+    'exports',
 ]
 
 MIDDLEWARE = [

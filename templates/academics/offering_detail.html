@@ -10,6 +10,8 @@
     </div>
     <div class="page-actions">
       <a class="button button--ghost" href="{% url 'grades:admin_gradebook' offering.pk %}">Grades</a>
+      <a class="button button--ghost" href="{% url 'analytics:offering' offering.pk %}">Analytics</a>
+      <a class="button button--ghost" href="{% url 'exports:students' offering.pk %}">Students CSV</a>
       <a class="button button--ghost" href="{% url 'academics:offering_update' offering.pk %}">Edit</a>
       <a class="button button--ghost" href="{% url 'academics:offering_delete' offering.pk %}">Delete</a>
     </div>

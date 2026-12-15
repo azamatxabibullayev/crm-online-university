@@ -11,11 +11,10 @@
       </p>
       <h1>Gradebook</h1>
     </div>
-    {% if editable %}
-      <div class="page-actions">
-        <a class="button" href="{% url 'grades:assessment_create' offering.pk %}">New assessment</a>
-      </div>
-    {% endif %}
+    <div class="page-actions">
+      {% if editable %}<a class="button" href="{% url 'grades:assessment_create' offering.pk %}">New assessment</a>{% endif %}
+      <a class="button button--ghost" href="{% url 'exports:gradebook' offering.pk %}">Export CSV</a>
+    </div>
   </header>
 
   <dl class="facts">

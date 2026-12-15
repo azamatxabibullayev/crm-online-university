@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load ui %}
 
 {% block title %}Administrator dashboard{% endblock %}
 
@@ -9,6 +10,16 @@
       <h1>Administrator dashboard</h1>
     </div>
   </header>
+
+  {% if term %}
+    <dl class="facts facts--large">
+      <div><dt>Attendance, {{ term.name }}</dt><dd>{{ attendance_rate|percent }}</dd></div>
+      <div><dt>Students at risk</dt><dd>{{ at_risk_count }}</dd></div>
+    </dl>
+    <p><a href="{% url 'analytics:overview' %}">Open analytics</a></p>
+  {% endif %}
+
+  {% include 'schedule/today_block.html' %}
 
   {% include 'studentrequests/pending_block.html' %}
 {% endblock %}

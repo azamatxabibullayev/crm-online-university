@@ -11,6 +11,8 @@
     <div class="page-actions">
       <a class="button" href="{% url 'attendance:session_list' offering.pk %}">Sessions and attendance</a>
       <a class="button" href="{% url 'grades:gradebook' offering.pk %}">Gradebook</a>
+      <a class="button button--ghost" href="{% url 'analytics:offering' offering.pk %}">Analytics</a>
+      <a class="button button--ghost" href="{% url 'exports:students' offering.pk %}">Students CSV</a>
     </div>
   </header>
 

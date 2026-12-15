@@ -12,11 +12,16 @@ def navigation(request):
         links = []
         for link in section.links:
             url = reverse(link.url_name)
+            prefix = link.prefix or url
             links.append({
                 'label': link.label,
                 'url': url,
-                'active': request.path.startswith(link.prefix or url),
+                'prefix': prefix,
+                'active': request.path.startswith(prefix),
             })
+        longest = max((len(link['prefix']) for link in links if link['active']), default=0)
+        for link in links:
+            link['active'] = link['active'] and len(link['prefix']) == longest
         sections.append({
             'label': section.label,
             'url': links[0]['url'],
