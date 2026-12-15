@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Requests{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <h1>Requests</h1>
+  </header>
+
+  <form method="get" class="filters" role="search">
+    <div class="field">
+      <label for="q">Search</label>
+      <input id="q" type="search" name="q" value="{{ query }}" placeholder="Subject, student or ID">
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">Any status</option>
+        {% for value, label in statuses %}<option value="{{ value }}"{% if filters.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="kind">Kind</label>
+      <select id="kind" name="kind">
+        <option value="">Any kind</option>
+        {% for value, label in kinds %}<option value="{{ value }}"{% if filters.kind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="button" type="submit">Filter</button>
+    <a class="button button--ghost" href="{% url 'studentrequests:review_list' %}">Reset</a>
+  </form>
+
+  {% if object_list %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Subject</th><th scope="col">Student</th><th scope="col">Kind</th><th scope="col">Sent</th><th scope="col">Status</th></tr>
+        </thead>
+        <tbody>
+          {% for item in object_list %}
+            <tr>
+              <td><a href="{% url 'studentrequests:review_detail' item.pk %}">{{ item.subject }}</a></td>
+              <td>{{ item.student }}</td>
+              <td>{{ item.get_kind_display }}</td>
+              <td>{{ item.created_at|date:"j M Y" }}</td>
+              <td><span class="tag tag--{{ item.status }}">{{ item.get_status_display }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'includes/pagination.html' %}
+  {% else %}
+    <p class="empty">No requests found.</p>
+  {% endif %}
+{% endblock %}

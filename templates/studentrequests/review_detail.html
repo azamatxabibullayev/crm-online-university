@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ student_request.subject }}{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div>
+      <p class="eyebrow"><a href="{% url 'studentrequests:review_list' %}">Requests</a></p>
+      <h1>{{ student_request.subject }}</h1>
+    </div>
+  </header>
+  {% include 'studentrequests/summary.html' %}
+
+  {% if student_request.is_pending %}
+    <section class="block" aria-labelledby="decision-heading">
+      <h2 id="decision-heading">Decision</h2>
+      <form method="post" action="{% url 'studentrequests:decide' student_request.pk %}" class="form">
+        {% csrf_token %}
+        <div class="field">
+          <label for="id_response">Response <span class="optional">required when rejecting</span></label>
+          <textarea id="id_response" name="response" rows="4" maxlength="2000"></textarea>
+        </div>
+        {% if student_request.attendance_record %}<p class="help">Approving marks the attendance record as excused.</p>{% endif %}
+        <div class="actions">
+          <button class="button" type="submit" name="decision" value="approve">Approve</button>
+          <button class="button button--ghost" type="submit" name="decision" value="reject">Reject</button>
+        </div>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}

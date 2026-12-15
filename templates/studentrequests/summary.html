@@ -1,0 +1,29 @@
+<dl class="facts">
+  <div><dt>Kind</dt><dd>{{ student_request.get_kind_display }}</dd></div>
+  <div><dt>Status</dt><dd><span class="tag tag--{{ student_request.status }}">{{ student_request.get_status_display }}</span></dd></div>
+  <div><dt>Sent</dt><dd>{{ student_request.created_at|date:"j M Y, H:i" }}</dd></div>
+  <div><dt>Student</dt><dd>{{ student_request.student }}</dd></div>
+  {% if student_request.attendance_record %}
+    {% with record=student_request.attendance_record %}
+      <div><dt>Attendance record</dt><dd>{{ record.enrollment.offering.course.code }}, {{ record.session.date|date:"j M Y" }}, {{ record.get_status_display }}</dd></div>
+    {% endwith %}
+  {% endif %}
+  {% if student_request.grade %}
+    {% with grade=student_request.grade %}
+      <div><dt>Grade</dt><dd>{{ grade.enrollment.offering.course.code }}, {{ grade.assessment.title }}</dd></div>
+    {% endwith %}
+  {% endif %}
+</dl>
+
+<section class="block" aria-labelledby="message-heading">
+  <h2 id="message-heading">Message</h2>
+  <p class="prose">{{ student_request.message|linebreaksbr }}</p>
+</section>
+
+{% if student_request.reviewed_at %}
+  <section class="block" aria-labelledby="response-heading">
+    <h2 id="response-heading">Response</h2>
+    <p class="prose">{{ student_request.response|default:"No comment."|linebreaksbr }}</p>
+    <p class="help">By {{ student_request.reviewed_by.get_full_name|default:"a reviewer" }}, {{ student_request.reviewed_at|date:"j M Y, H:i" }}</p>
+  </section>
+{% endif %}

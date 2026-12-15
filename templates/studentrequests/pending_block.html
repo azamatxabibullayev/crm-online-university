@@ -1,0 +1,24 @@
+<section class="block" aria-labelledby="pending-heading">
+  <h2 id="pending-heading">Requests to review{% if pending_count %} <span class="count">{{ pending_count }}</span>{% endif %}</h2>
+  {% if pending_requests %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Subject</th><th scope="col">Student</th><th scope="col">Sent</th></tr>
+        </thead>
+        <tbody>
+          {% for item in pending_requests %}
+            <tr>
+              <td><a href="{% url 'studentrequests:review_detail' item.pk %}">{{ item.subject }}</a></td>
+              <td>{{ item.student }}</td>
+              <td>{{ item.created_at|date:"j M Y" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p><a href="{% url 'studentrequests:review_list' %}">All requests</a></p>
+  {% else %}
+    <p class="empty">No requests are waiting for review.</p>
+  {% endif %}
+</section>
