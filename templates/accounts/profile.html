@@ -1,26 +1,35 @@
 {% extends 'base.html' %}
+{% load ui %}
 
 {% block title %}Profile{% endblock %}
 
 {% block content %}
   <header class="page-header">
     <div>
-      <p class="eyebrow">{{ user.get_role_display }}</p>
-      <h1>{{ user.get_full_name }}</h1>
+      <h1>Profile</h1>
     </div>
     <div class="page-actions">
-      <a class="button" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
-      <a class="button button--ghost" href="{% url 'accounts:password_change' %}">Change password</a>
+      <a class="button" href="{% url 'accounts:profile_edit' %}">{% icon 'pencil' 'icon--sm' %}Edit profile</a>
+      <a class="button button--secondary" href="{% url 'accounts:password_change' %}">{% icon 'key' 'icon--sm' %}Change password</a>
     </div>
   </header>
 
-  {% if user.avatar %}
-    <img class="avatar" src="{{ user.avatar.url }}" alt="Avatar of {{ user.get_full_name }}" width="128" height="128">
-  {% endif %}
-
-  <dl class="facts">
-    <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
-    <div><dt>Phone</dt><dd>{{ user.phone|default:"Not provided" }}</dd></div>
-    <div><dt>Role</dt><dd>{{ user.get_role_display }}</dd></div>
-  </dl>
+  <div class="card profile-card">
+    <div class="profile-card__head">
+      {% if user.avatar %}
+        <img class="avatar avatar--lg avatar--photo" src="{{ user.avatar.url }}" alt="Avatar of {{ user.get_full_name }}" width="64" height="64">
+      {% else %}
+        <span class="avatar avatar--lg">{{ user_initials }}</span>
+      {% endif %}
+      <div>
+        <h2>{{ user.get_full_name }}</h2>
+        <p class="help">{{ user.get_role_display }}</p>
+      </div>
+    </div>
+    <dl class="facts facts--flat">
+      <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+      <div><dt>Phone</dt><dd>{{ user.phone|default:"Not provided" }}</dd></div>
+      <div><dt>Role</dt><dd>{{ user.get_role_display }}</dd></div>
+    </dl>
+  </div>
 {% endblock %}

@@ -1,19 +1,20 @@
 {% extends 'base.html' %}
+{% load ui %}
 
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-  <header class="page-header">
-    <h1>{{ page_title }}</h1>
-  </header>
-
-  <form method="post" class="form">
-    {% csrf_token %}
-    <p class="lead">Delete <strong>{{ object }}</strong>? This cannot be undone.</p>
-    {% if warning %}<p class="notice notice--warning">{{ warning }}</p>{% endif %}
-    <div class="actions">
-      <button class="button button--danger" type="submit">Delete</button>
-      <a class="button button--ghost" href="{{ cancel_url }}">Cancel</a>
-    </div>
-  </form>
+  <div class="confirm">
+    <form method="post" class="card confirm__card">
+      {% csrf_token %}
+      <span class="confirm__icon">{% icon 'trash' 'icon--lg' %}</span>
+      <h1>{{ page_title }}</h1>
+      <p class="lead">You are about to delete <strong>{{ object }}</strong>. This cannot be undone.</p>
+      {% if warning %}<p class="notice notice--warning">{% icon 'alert-triangle' %}<span>{{ warning }}</span></p>{% endif %}
+      <div class="actions">
+        <button class="button button--danger" type="submit">Delete</button>
+        <a class="button button--secondary" href="{{ cancel_url }}">Cancel</a>
+      </div>
+    </form>
+  </div>
 {% endblock %}

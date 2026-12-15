@@ -40,7 +40,7 @@ class ScoreForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.assessment = assessment
         self.enrollments = enrollments
-        self.fields['score'].widget.attrs.update({'min': 0, 'max': assessment.max_score, 'step': '0.01'})
+        self.fields['score'].widget.attrs.update({'min': 0, 'max': assessment.max_score, 'step': '0.01', 'inputmode': 'decimal'})
 
     @property
     def student_enrollment(self):

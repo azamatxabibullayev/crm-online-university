@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load ui %}
 
 {% block title %}Attendance · {{ offering }}{% endblock %}
 
@@ -16,9 +17,9 @@
     <form method="post" class="form form--wide">
       {% csrf_token %}
       <div class="toolbar">
-        <button type="button" class="button button--ghost" data-mark-all="present">Mark everyone present</button>
+        <button type="button" class="button button--secondary" data-mark-all="present">{% icon 'check-circle' 'icon--sm' %}Mark everyone present</button>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap attendance-table">
         <table>
           <thead>
             <tr><th scope="col">Student</th><th scope="col">ID</th><th scope="col">Status</th></tr>
@@ -32,7 +33,7 @@
                   <fieldset class="status-options">
                     <legend class="visually-hidden">Status of {{ enrollment.student }}</legend>
                     {% for radio in field %}
-                      <label class="choice">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+                      <label class="choice">{{ radio.tag }}<span><span class="choice__full">{{ radio.choice_label }}</span><span class="choice__short" aria-hidden="true">{{ radio.choice_label|slice:":1" }}</span></span></label>
                     {% endfor %}
                   </fieldset>
                   {% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}
@@ -42,9 +43,10 @@
           </tbody>
         </table>
       </div>
-      <div class="actions">
+      <div class="sticky-bar">
+        <span class="sticky-bar__note">{{ form.rows|length }} students</span>
+        <a class="button button--secondary" href="{% url 'attendance:session_list' offering.pk %}">Cancel</a>
         <button class="button" type="submit">Save attendance</button>
-        <a class="button button--ghost" href="{% url 'attendance:session_list' offering.pk %}">Cancel</a>
       </div>
     </form>
   {% else %}

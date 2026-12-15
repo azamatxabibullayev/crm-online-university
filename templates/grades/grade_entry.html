@@ -11,7 +11,7 @@
     </div>
   </header>
 
-  <dl class="facts">
+  <dl class="facts facts--inline">
     <div><dt>Kind</dt><dd>{{ assessment.get_kind_display }}</dd></div>
     <div><dt>Weight</dt><dd>{{ assessment.weight }}%</dd></div>
     <div><dt>Max score</dt><dd>{{ assessment.max_score|score }}</dd></div>
@@ -26,17 +26,17 @@
           {% for error in form.non_form_errors %}<p>{{ error }}</p>{% endfor %}
         </div>
       {% endif %}
-      <div class="table-wrap">
+      <div class="table-wrap table-wrap--scroll">
         <table>
           <thead>
-            <tr><th scope="col">Student</th><th scope="col">ID</th><th scope="col" class="num">Score (max {{ assessment.max_score|score }})</th></tr>
+            <tr><th scope="col">Student</th><th scope="col">ID</th><th scope="col" class="num">Score / {{ assessment.max_score|score }}</th></tr>
           </thead>
           <tbody>
             {% for row in form %}
               <tr>
                 <td>{{ row.student_enrollment.student }}</td>
                 <td>{{ row.student_enrollment.student.student_number }}</td>
-                <td class="num">
+                <td class="num score-cell">
                   {{ row.enrollment }}
                   <label class="visually-hidden" for="{{ row.score.id_for_label }}">Score of {{ row.student_enrollment.student }}</label>
                   {{ row.score }}
@@ -49,9 +49,10 @@
         </table>
       </div>
       <p class="help">Leave a score empty if the student has not been graded yet.</p>
-      <div class="actions">
+      <div class="sticky-bar">
+        <span class="sticky-bar__note">{{ form.forms|length }} students</span>
+        <a class="button button--secondary" href="{% url 'grades:gradebook' offering.pk %}">Cancel</a>
         <button class="button" type="submit">Save scores</button>
-        <a class="button button--ghost" href="{% url 'grades:gradebook' offering.pk %}">Cancel</a>
       </div>
     </form>
   {% else %}

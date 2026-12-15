@@ -1,18 +1,26 @@
 {% extends 'base.html' %}
-{% load static ui %}
+{% load ui %}
 
 {% block title %}My analytics{% endblock %}
 
-{% block head %}<link rel="stylesheet" href="{% static 'css/07-analytics.css' %}">{% endblock %}
 
 {% block content %}
   <header class="page-header">
     <h1>My progress</h1>
   </header>
 
-  <dl class="facts facts--large">
-    <div><dt>Attendance</dt><dd>{{ overall.rate|percent }}</dd></div>
-  </dl>
+  <div class="grid grid--kpi">
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--success">{% icon 'clipboard-check' %}</span>
+      <span class="kpi__value">{{ overall.rate|percent }}</span>
+      <span class="kpi__label">Attendance</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--brand">{% icon 'book-open' %}</span>
+      <span class="kpi__value">{{ rows|length }}</span>
+      <span class="kpi__label">Courses</span>
+    </div>
+  </div>
 
   {% if rows %}
     <div class="table-wrap">
@@ -28,11 +36,11 @@
             <tr>
               <td>{{ row.enrollment.offering.course }}</td>
               <td>{{ row.enrollment.offering.term.name }}</td>
-              <td class="bar-cell"><div class="bar" role="img" aria-label="Attendance {{ row.tally.rate|percent }}"><span style="width: {{ row.tally.rate|bar_width }}%"></span></div></td>
+              <td class="bar-cell"><div class="progress" role="img" aria-label="Attendance {{ row.tally.rate|percent }}"><span class="progress__fill" style="width: {{ row.tally.rate|bar_width }}%"></span></div></td>
               <td class="num">{{ row.tally.rate|percent }}</td>
-              <td class="bar-cell"><div class="bar" role="img" aria-label="Graded work {{ row.percent|percent }}"><span style="width: {{ row.percent|bar_width }}%"></span></div></td>
+              <td class="bar-cell"><div class="progress" role="img" aria-label="Graded work {{ row.percent|percent }}"><span class="progress__fill progress__fill--success" style="width: {{ row.percent|bar_width }}%"></span></div></td>
               <td class="num">{{ row.percent|percent }}</td>
-              <td>{{ row.letter|default:"—" }}</td>
+              <td>{% if row.letter %}<span class="grade grade--{{ row.letter }}">{{ row.letter }}</span>{% else %}—{% endif %}</td>
             </tr>
           {% endfor %}
         </tbody>

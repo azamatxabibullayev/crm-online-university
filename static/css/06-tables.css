@@ -1,0 +1,204 @@
+.table-wrap {
+  position: relative;
+  background: var(--white);
+  border: var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.table-wrap--scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--t-base);
+}
+
+th,
+td {
+  padding: var(--s-3) var(--s-4);
+  border-bottom: var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  background: var(--n-50);
+  color: var(--n-500);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+tbody tr:last-child td,
+tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+tbody tr:hover td {
+  background: var(--n-50);
+}
+
+th.num,
+td.num {
+  text-align: right;
+}
+
+td a:not(.button) {
+  color: var(--n-900);
+  font-weight: 500;
+}
+
+td a:not(.button):hover {
+  color: var(--b-600);
+}
+
+td.row-actions a {
+  color: var(--b-600);
+}
+
+caption {
+  padding: var(--s-3) var(--s-4);
+  text-align: left;
+  font-weight: 600;
+  caption-side: top;
+}
+
+.table-wrap--scroll table {
+  width: max-content;
+  min-width: 100%;
+}
+
+.table-wrap--scroll th:first-child,
+.table-wrap--scroll td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--white);
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.table-wrap--scroll thead th:first-child {
+  background: var(--n-50);
+  z-index: 3;
+}
+
+.table-wrap--scroll.has-more-left th:first-child,
+.table-wrap--scroll.has-more-left td:first-child {
+  box-shadow: 4px 0 8px -4px rgba(24, 24, 27, 0.18);
+}
+
+.table-wrap--scroll tbody tr:hover td:first-child {
+  background: var(--n-50);
+}
+
+.table-wrap--scroll td,
+.table-wrap--scroll th {
+  white-space: nowrap;
+}
+
+.table-wrap--scroll input[type="number"],
+.table-wrap--scroll input[type="text"] {
+  width: 8rem;
+  text-align: right;
+}
+
+@media (max-width: 767.98px) {
+  .table-wrap:not(.table-wrap--scroll) {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .table-wrap:not(.table-wrap--scroll) table,
+  .table-wrap:not(.table-wrap--scroll) tbody,
+  .table-wrap:not(.table-wrap--scroll) tr,
+  .table-wrap:not(.table-wrap--scroll) td {
+    display: block;
+    width: 100%;
+  }
+
+  .table-wrap:not(.table-wrap--scroll) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .table-wrap:not(.table-wrap--scroll) tbody tr {
+    margin-bottom: var(--s-3);
+    padding: var(--s-1) var(--s-4);
+    background: var(--white);
+    border: var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .table-wrap:not(.table-wrap--scroll) td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: 44px;
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--n-100);
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .table-wrap:not(.table-wrap--scroll) td::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 45%;
+    color: var(--n-500);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .table-wrap:not(.table-wrap--scroll) td:not([data-label])::before {
+    display: none;
+  }
+
+  .table-wrap:not(.table-wrap--scroll) td:last-child {
+    border-bottom: 0;
+  }
+
+  .table-wrap:not(.table-wrap--scroll) td.row-actions {
+    justify-content: flex-start;
+    gap: var(--s-4);
+    padding-top: var(--s-1);
+  }
+
+  .table-wrap:not(.table-wrap--scroll) tbody tr:hover td {
+    background: transparent;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  td a:not(.button),
+  td .link-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  td.row-actions a,
+  td.row-actions .link-button {
+    justify-content: center;
+    padding: 0 var(--s-2);
+  }
+}

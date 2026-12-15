@@ -1,3 +1,5 @@
+import datetime
+
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.urls import reverse_lazy
@@ -25,6 +27,7 @@ class WeekView(LoginRequiredMixin, TemplateView):
         context['week'] = build_week(slots)
         context['weekday_names'] = dict(ScheduleSlot.Weekday.choices)
         context['term'] = term
+        context['today_weekday'] = datetime.date.today().weekday()
         return context
 
 

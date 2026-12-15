@@ -10,18 +10,31 @@
         {% if editable %}<a href="{% url 'academics:teaching_offering' offering.pk %}">{{ offering }}</a>{% else %}<a href="{% url 'academics:offering_detail' offering.pk %}">{{ offering }}</a>{% endif %}
       </p>
       <h1>Gradebook</h1>
+      <p class="page-header__sub">{{ offering.course.name }}</p>
     </div>
     <div class="page-actions">
-      {% if editable %}<a class="button" href="{% url 'grades:assessment_create' offering.pk %}">New assessment</a>{% endif %}
-      <a class="button button--ghost" href="{% url 'exports:gradebook' offering.pk %}">Export CSV</a>
+      {% if editable %}<a class="button" href="{% url 'grades:assessment_create' offering.pk %}">{% icon 'plus' 'icon--sm' %}New assessment</a>{% endif %}
+      <a class="button button--secondary" href="{% url 'exports:gradebook' offering.pk %}">{% icon 'download' 'icon--sm' %}Export CSV</a>
     </div>
   </header>
 
-  <dl class="facts">
-    <div><dt>Assessments</dt><dd>{{ assessments|length }}</dd></div>
-    <div><dt>Weight assigned</dt><dd>{{ total_weight }}% of 100%</dd></div>
-    <div><dt>Students</dt><dd>{{ rows|length }}</dd></div>
-  </dl>
+  <div class="grid grid--kpi">
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--brand">{% icon 'file-text' %}</span>
+      <span class="kpi__value">{{ assessments|length }}</span>
+      <span class="kpi__label">Assessments</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--info">{% icon 'percent' %}</span>
+      <span class="kpi__value">{{ total_weight }}%</span>
+      <span class="kpi__label">Weight assigned</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--success">{% icon 'users' %}</span>
+      <span class="kpi__value">{{ rows|length }}</span>
+      <span class="kpi__label">Students</span>
+    </div>
+  </div>
 
   <section class="block" aria-labelledby="assessments-heading">
     <h2 id="assessments-heading">Assessments</h2>
@@ -63,7 +76,7 @@
   <section class="block" aria-labelledby="results-heading">
     <h2 id="results-heading">Results</h2>
     {% if rows and assessments %}
-      <div class="table-wrap">
+      <div class="table-wrap table-wrap--scroll">
         <table>
           <thead>
             <tr>
@@ -83,7 +96,7 @@
                 {% endfor %}
                 <td class="num">{{ result.graded_percent|percent }}</td>
                 <td class="num">{{ result.overall_percent|percent }}</td>
-                <td>{{ result.letter|default:"—" }}</td>
+                <td>{% if result.letter %}<span class="grade grade--{{ result.letter }}">{{ result.letter }}</span>{% else %}—{% endif %}</td>
               </tr>
             {% endfor %}
           </tbody>

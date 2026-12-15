@@ -64,7 +64,12 @@ class PersonForm(forms.ModelForm):
     email = forms.EmailField()
     first_name = forms.CharField(max_length=150)
     last_name = forms.CharField(max_length=150)
-    phone = forms.CharField(max_length=20, required=False, validators=[validate_phone])
+    phone = forms.CharField(
+        max_length=20,
+        required=False,
+        validators=[validate_phone],
+        widget=forms.TextInput(attrs={'type': 'tel', 'inputmode': 'tel', 'autocomplete': 'tel'}),
+    )
 
     user_fields = ('email', 'first_name', 'last_name', 'phone')
 

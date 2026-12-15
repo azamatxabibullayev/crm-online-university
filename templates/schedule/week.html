@@ -1,19 +1,17 @@
 {% extends 'base.html' %}
-{% load static ui %}
+{% load ui %}
 
 {% block title %}Weekly schedule{% endblock %}
-
-{% block head %}<link rel="stylesheet" href="{% static 'css/06-schedule.css' %}">{% endblock %}
 
 {% block content %}
   <header class="page-header">
     <div>
-      <p class="eyebrow">{{ term.name|default:"No current term" }}</p>
       <h1>Weekly schedule</h1>
+      <p class="page-header__sub">{{ term.name|default:"No current term" }}</p>
     </div>
     {% if user.role == 'admin' %}
       <div class="page-actions">
-        <a class="button" href="{% url 'schedule:slot_list' %}">Manage class times</a>
+        <a class="button" href="{% url 'schedule:slot_list' %}">{% icon 'clock' 'icon--sm' %}Manage class times</a>
       </div>
     {% endif %}
   </header>
@@ -28,21 +26,52 @@
           </div>
         </div>
         {% for day in week.days %}
-          <section class="week__day" aria-labelledby="day-{{ day.weekday }}">
+          <section class="week__day{% if day.weekday == today_weekday %} is-today{% endif %}" aria-labelledby="day-{{ day.weekday }}">
             <h2 class="week__heading" id="day-{{ day.weekday }}">{{ weekday_names|get_item:day.weekday }}</h2>
             <div class="week__body">
               {% for hour in week.hours %}<span class="week__line" style="top: {{ hour.top }}%"></span>{% endfor %}
               {% for placed in day.placed %}
                 <article class="week__slot" style="top: {{ placed.top }}%; height: {{ placed.height }}%; left: {{ placed.left }}%; width: {{ placed.width }}%">
-                  <h3>{{ placed.slot.offering.course.code }} <span>{{ placed.slot.offering.group_name }}</span></h3>
-                  <p>{{ placed.slot.start_time|time:"H:i" }}–{{ placed.slot.end_time|time:"H:i" }} · {{ placed.slot.room }}</p>
-                  {% if user.role != 'instructor' %}<p>{{ placed.slot.offering.instructor }}</p>{% endif %}
+                  <h3>{{ placed.slot.offering.course.code }}</h3>
+                  <p>{{ placed.slot.start_time|time:"H:i" }}–{{ placed.slot.end_time|time:"H:i" }}</p>
+                  <p>{{ placed.slot.room }}</p>
                 </article>
               {% endfor %}
             </div>
           </section>
         {% endfor %}
       </div>
+    </div>
+
+    <div class="day-view" data-tabs>
+      <div class="tabs" role="tablist" aria-label="Day of week">
+        {% for day in week.days %}
+          <button type="button" role="tab" data-tab="{{ day.weekday }}"{% if day.weekday == today_weekday %} data-default data-today{% endif %}>{{ weekday_names|get_item:day.weekday|slice:":3" }}</button>
+        {% endfor %}
+      </div>
+      {% for day in week.days %}
+        <div data-panel="{{ day.weekday }}" role="tabpanel" aria-label="{{ weekday_names|get_item:day.weekday }}">
+          {% if day.placed %}
+            <ul class="class-list">
+              {% for placed in day.placed %}
+                <li class="class-item">
+                  <div class="class-item__time">
+                    <strong>{{ placed.slot.start_time|time:"H:i" }}</strong>
+                    <span>{{ placed.slot.end_time|time:"H:i" }}</span>
+                  </div>
+                  <div class="class-item__body">
+                    <p class="class-item__title">{{ placed.slot.offering.course.name }}</p>
+                    <p class="class-item__meta">{{ placed.slot.offering.course.code }} · {{ placed.slot.offering.group_name }}</p>
+                    <p class="class-item__meta">{% icon 'map-pin' 'icon--sm' %}{{ placed.slot.room }}{% if user.role != 'instructor' %} · {{ placed.slot.offering.instructor }}{% endif %}</p>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="empty">No classes this day.</p>
+          {% endif %}
+        </div>
+      {% endfor %}
     </div>
   {% endif %}
 {% endblock %}

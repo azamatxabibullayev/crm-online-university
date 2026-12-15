@@ -42,7 +42,21 @@ class OverviewView(LoginRequiredMixin, TemplateView):
         offerings = offerings_in_scope(user)
         if selected.isdigit():
             offerings = offerings.filter(term_id=selected)
-        context['stats'] = stats_for(offerings.order_by('-term__start_date', 'course__code', 'group_name'))
+        stats = stats_for(offerings.order_by('-term__start_date', 'course__code', 'group_name'))
+        total = Tally()
+        percents = []
+        for item in stats:
+            percents.extend(row.percent for row in item.rows if row.percent is not None)
+            for row in item.rows:
+                total = total + row.tally
+        context['stats'] = stats
+        context['summary'] = {
+            'offerings': len(stats),
+            'students': sum(len(item.rows) for item in stats),
+            'attendance': total.rate,
+            'average': round(sum(percents) / len(percents), 1) if percents else None,
+            'at_risk': sum(len(item.at_risk) for item in stats),
+        }
         context['terms'] = terms
         context['selected_term'] = selected
         return context

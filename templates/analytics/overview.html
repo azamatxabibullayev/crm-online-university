@@ -1,9 +1,7 @@
 {% extends 'base.html' %}
-{% load static ui %}
+{% load ui %}
 
 {% block title %}Analytics{% endblock %}
-
-{% block head %}<link rel="stylesheet" href="{% static 'css/07-analytics.css' %}">{% endblock %}
 
 {% block content %}
   <header class="page-header">
@@ -24,29 +22,73 @@
   </form>
 
   {% if stats %}
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Course</th><th scope="col">Group</th><th scope="col">Attendance</th>
-            <th scope="col" class="num">Rate</th><th scope="col" class="num">Average grade</th><th scope="col" class="num">At risk</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for item in stats %}
-            <tr>
-              <td><a href="{% url 'analytics:offering' item.offering.pk %}">{{ item.offering.course }}</a></td>
-              <td>{{ item.offering.group_name }}</td>
-              <td class="bar-cell"><div class="bar" role="img" aria-label="Attendance {{ item.attendance_rate|percent }}"><span style="width: {{ item.attendance_rate|bar_width }}%"></span></div></td>
-              <td class="num">{{ item.attendance_rate|percent }}</td>
-              <td class="num">{{ item.average_percent|percent }}</td>
-              <td class="num">{{ item.at_risk|length }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <div class="grid grid--kpi">
+      <div class="kpi">
+        <span class="kpi__icon kpi__icon--brand">{% icon 'book-open' %}</span>
+        <span class="kpi__value">{{ summary.offerings }}</span>
+        <span class="kpi__label">Offerings</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi__icon kpi__icon--success">{% icon 'clipboard-check' %}</span>
+        <span class="kpi__value">{{ summary.attendance|percent }}</span>
+        <span class="kpi__label">Attendance</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi__icon kpi__icon--info">{% icon 'award' %}</span>
+        <span class="kpi__value">{{ summary.average|percent }}</span>
+        <span class="kpi__label">Average grade</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi__icon kpi__icon--danger">{% icon 'alert-triangle' %}</span>
+        <span class="kpi__value">{{ summary.at_risk }}</span>
+        <span class="kpi__label">Students at risk</span>
+      </div>
     </div>
-    <p class="help">At risk means attendance below {{ risk_threshold }}% or a grade of D or F.</p>
+
+    <section class="block" aria-labelledby="chart-heading">
+      <h2 id="chart-heading">Attendance by offering</h2>
+      <div class="card chart">
+        <div class="chart__plot" role="img" aria-label="Attendance rate per offering">
+          <div class="chart__axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+          <ul class="chart__bars plain-list">
+            {% for item in stats %}
+              <li class="chart__col">
+                <span class="chart__value">{{ item.attendance_rate|percent }}</span>
+                <span class="chart__bar"><span style="height: {{ item.attendance_rate|bar_width }}%"></span></span>
+                <span class="chart__label">{{ item.offering.course.code }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="table-heading">
+      <h2 id="table-heading">Offerings</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Course</th><th scope="col">Group</th><th scope="col">Attendance</th>
+              <th scope="col" class="num">Rate</th><th scope="col" class="num">Average grade</th><th scope="col" class="num">At risk</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in stats %}
+              <tr>
+                <td><a href="{% url 'analytics:offering' item.offering.pk %}">{{ item.offering.course }}</a></td>
+                <td>{{ item.offering.group_name }}</td>
+                <td class="bar-cell"><div class="progress" role="img" aria-label="Attendance {{ item.attendance_rate|percent }}"><span class="progress__fill" style="width: {{ item.attendance_rate|bar_width }}%"></span></div></td>
+                <td class="num">{{ item.attendance_rate|percent }}</td>
+                <td class="num">{{ item.average_percent|percent }}</td>
+                <td class="num">{{ item.at_risk|length }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="help">At risk means attendance below {{ risk_threshold }}% or a grade of D or F.</p>
+    </section>
   {% else %}
     <p class="empty">No offerings found.</p>
   {% endif %}
