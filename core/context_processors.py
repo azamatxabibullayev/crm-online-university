@@ -2,12 +2,25 @@ from django.urls import reverse
 
 from .navigation import SECTIONS
 
+EXTRA_TITLES = (
+    ('/profile/', 'Profile'),
+    ('/password/', 'Account'),
+    ('/notifications/', 'Notifications'),
+)
+
+SHORT_LABELS = {'Weekly schedule': 'Schedule', 'My courses': 'Courses'}
+
+
+def initials(user):
+    letters = (user.first_name[:1] + user.last_name[:1]).upper()
+    return letters or user.email[:1].upper()
+
 
 def navigation(request):
     user = request.user
     if not user.is_authenticated:
         return {}
-    sections = []
+    groups = []
     for section in SECTIONS.get(user.role, ()):
         links = []
         for link in section.links:
@@ -17,19 +30,28 @@ def navigation(request):
                 'label': link.label,
                 'url': url,
                 'prefix': prefix,
+                'icon': link.icon,
+                'primary': link.primary,
+                'short': SHORT_LABELS.get(link.label, link.label),
                 'active': request.path.startswith(prefix),
             })
-        longest = max((len(link['prefix']) for link in links if link['active']), default=0)
-        for link in links:
-            link['active'] = link['active'] and len(link['prefix']) == longest
-        sections.append({
-            'label': section.label,
-            'url': links[0]['url'],
-            'links': links,
-            'active': any(link['active'] for link in links),
-        })
-    active = next((section for section in sections if section['active']), None)
+        groups.append({'label': section.label, 'links': links})
+    every = [link for group in groups for link in group['links']]
+    longest = max((len(link['prefix']) for link in every if link['active']), default=0)
+    for link in every:
+        link['active'] = link['active'] and len(link['prefix']) == longest
+    current = next((link['label'] for link in every if link['active']), '')
+    if not current:
+        current = next((title for prefix, title in EXTRA_TITLES if request.path.startswith(prefix)), 'Online University')
+    seen = set()
+    tabs = []
+    for link in every:
+        if link['primary'] and link['url'] not in seen:
+            seen.add(link['url'])
+            tabs.append(link)
     return {
-        'nav_sections': sections,
-        'subnav_links': active['links'] if active and len(active['links']) > 1 else [],
+        'nav_groups': groups,
+        'tab_links': tabs[:4],
+        'current_title': current,
+        'user_initials': initials(user),
     }

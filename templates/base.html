@@ -1,79 +1,129 @@
-{% load static %}<!DOCTYPE html>
+{% load static ui %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <title>{% block title %}{% endblock %} | Online University</title>
   <script>document.documentElement.classList.add('js');</script>
   <link rel="stylesheet" href="{% static 'css/01-variables.css' %}">
   <link rel="stylesheet" href="{% static 'css/02-base.css' %}">
-  <link rel="stylesheet" href="{% static 'css/03-layout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/03-shell.css' %}">
   <link rel="stylesheet" href="{% static 'css/04-components.css' %}">
   <link rel="stylesheet" href="{% static 'css/05-forms.css' %}">
-  {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/06-tables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/07-pages.css' %}">
   <script src="{% static 'js/app.js' %}" defer></script>
 </head>
-<body>
+<body class="{% if user.is_authenticated %}app{% else %}app app--guest{% endif %}">
+  {% include 'includes/icons.html' %}
   <a class="skip-link" href="#content">Skip to content</a>
-  <header class="topbar">
-    <div class="container topbar__inner">
-      <a class="brand" href="{% url 'accounts:home' %}">Online University</a>
-      {% if user.is_authenticated %}
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-        <nav class="main-nav" id="site-nav" aria-label="Main">
-          <ul>
-            {% for section in nav_sections %}
-              <li>
-                <a href="{{ section.url }}"{% if section.active %} aria-current="page"{% endif %}>{{ section.label }}</a>
+
+  {% if user.is_authenticated %}
+    <div class="scrim" data-scrim hidden></div>
+    <aside class="sidebar" id="sidebar" aria-label="Main" data-drawer>
+      <div class="sidebar__head">
+        <a class="brand" href="{% url 'accounts:home' %}">
+          <span class="brand__mark">{% icon 'graduation-cap' %}</span>
+          <span class="brand__name">Online University</span>
+        </a>
+        <button class="icon-button sidebar__close" type="button" data-drawer-close aria-label="Close menu">{% icon 'x' %}</button>
+      </div>
+      <nav class="sidebar__nav">
+        {% for group in nav_groups %}
+          <div class="nav-group">
+            <p class="nav-group__label">{{ group.label }}</p>
+            <ul class="plain-list">
+              {% for link in group.links %}
+                <li>
+                  <a class="nav-link{% if link.active %} is-active{% endif %}" href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>
+                    {% icon link.icon %}<span>{{ link.label }}</span>
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+      </nav>
+      <div class="sidebar__foot">
+        <a class="user-card" href="{% url 'accounts:profile' %}">
+          <span class="avatar">{{ user_initials }}</span>
+          <span class="user-card__text">
+            <span class="user-card__name">{{ user.get_full_name|default:user.email }}</span>
+            <span class="user-card__role">{{ user.get_role_display }}</span>
+          </span>
+        </a>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button class="nav-link nav-link--button" type="submit">{% icon 'log-out' %}<span>Log out</span></button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="shell">
+      <header class="topbar">
+        <button class="icon-button topbar__menu" type="button" data-drawer-open aria-controls="sidebar" aria-label="Open menu">{% icon 'menu' %}</button>
+        <p class="topbar__title">{{ current_title }}</p>
+        <div class="topbar__end">
+          <a class="icon-button bell" href="{% url 'notifications:list' %}" aria-label="Notifications{% if unread_count %}, {{ unread_count }} unread{% endif %}">
+            {% icon 'bell' %}
+            {% if unread_count %}<span class="bell__badge" aria-hidden="true">{{ unread_count }}</span>{% endif %}
+          </a>
+          <div class="menu" data-menu>
+            <button class="avatar-button" type="button" data-menu-toggle aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
+              <span class="avatar">{{ user_initials }}</span>
+              <span class="avatar-button__name">{{ user.first_name|default:user.email }}</span>
+              {% icon 'chevron-down' 'icon--sm' %}
+            </button>
+            <div class="popover" data-menu-panel hidden>
+              <p class="popover__head">{{ user.email }}</p>
+              <a class="popover__item" href="{% url 'accounts:profile' %}">{% icon 'user' 'icon--sm' %}Profile</a>
+              <a class="popover__item" href="{% url 'accounts:password_change' %}">{% icon 'key' 'icon--sm' %}Change password</a>
+              <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button class="popover__item" type="submit">{% icon 'log-out' 'icon--sm' %}Log out</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </header>
+  {% else %}
+    <header class="topbar topbar--guest">
+      <a class="brand" href="{% url 'accounts:home' %}">
+        <span class="brand__mark">{% icon 'graduation-cap' %}</span>
+        <span class="brand__name">Online University</span>
+      </a>
+      <a class="button button--secondary" href="{% url 'accounts:login' %}">Log in</a>
+    </header>
+  {% endif %}
+      <main id="content" class="content{% if not user.is_authenticated %} content--guest{% endif %}" tabindex="-1">
+        {% if user.is_authenticated %}
+        {% if messages %}
+          <ul class="alerts" role="status">
+            {% for message in messages %}
+              <li class="alert alert--{% if message.level_tag == 'error' %}danger{% elif message.level_tag == 'warning' %}warning{% elif message.level_tag == 'success' %}success{% else %}info{% endif %}" data-alert>
+                {% if message.level_tag == 'success' %}{% icon 'check-circle' %}{% elif message.level_tag == 'error' or message.level_tag == 'warning' %}{% icon 'alert-triangle' %}{% else %}{% icon 'info' %}{% endif %}
+                <p>{{ message }}</p>
+                <button class="alert__close" type="button" data-alert-close aria-label="Dismiss">{% icon 'x' 'icon--sm' %}</button>
               </li>
             {% endfor %}
           </ul>
-        </nav>
-        <div class="account">
-          <a href="{% url 'notifications:list' %}">Notifications{% if unread_count %} <span class="count">{{ unread_count }}<span class="visually-hidden"> unread</span></span>{% endif %}</a>
-          <a href="{% url 'accounts:profile' %}">{{ user.get_full_name }}</a>
-          <form method="post" action="{% url 'accounts:logout' %}">
-            {% csrf_token %}
-            <button class="link-button" type="submit">Log out</button>
-          </form>
-        </div>
-      {% else %}
-        <span></span>
-        <a class="button button--ghost" href="{% url 'accounts:login' %}">Log in</a>
-      {% endif %}
+        {% endif %}
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+  {% if user.is_authenticated %}
     </div>
-  </header>
-
-  {% if subnav_links %}
-    <nav class="sub-nav" aria-label="Section">
-      <div class="container">
-        <ul>
-          {% for link in subnav_links %}
-            <li>
-              <a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.label }}</a>
-            </li>
-          {% endfor %}
-        </ul>
-      </div>
+    <nav class="tabbar" aria-label="Quick">
+      {% for link in tab_links %}
+        <a class="tabbar__item{% if link.active %} is-active{% endif %}" href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>
+          {% icon link.icon %}<span>{{ link.short|default:link.label }}</span>
+        </a>
+      {% endfor %}
+      <button class="tabbar__item" type="button" data-drawer-open aria-controls="sidebar">
+        {% icon 'menu' %}<span>More</span>
+      </button>
     </nav>
   {% endif %}
-
-  {% if messages %}
-    <div class="container">
-      <ul class="messages" role="status">
-        {% for message in messages %}
-          <li class="message {{ message.tags }}">{{ message }}</li>
-        {% endfor %}
-      </ul>
-    </div>
-  {% endif %}
-
-  <main id="content" class="container" tabindex="-1">
-    {% block content %}{% endblock %}
-  </main>
-
-  <footer class="footer">
-    <div class="container"><p>Online University</p></div>
-  </footer>
 </body>
 </html>
