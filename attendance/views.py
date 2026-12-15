@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.functional import cached_property
@@ -164,17 +164,14 @@ class StudentAttendanceDetailView(StudentRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        statuses = dict(
-            AttendanceRecord.objects.filter(
+        records = {
+            record.session_id: record
+            for record in AttendanceRecord.objects.filter(
                 enrollment=self.enrollment, session__in=context['object_list'],
-            ).values_list('session_id', 'status')
-        )
-        labels = dict(AttendanceRecord.Status.choices)
+            ).annotate(open_requests=Count('requests', filter=Q(requests__status='pending')))
+        }
         context['offering'] = self.enrollment.offering
-        context['rows'] = [
-            (session, statuses.get(session.pk), labels.get(statuses.get(session.pk)))
-            for session in context['object_list']
-        ]
+        context['rows'] = [(session, records.get(session.pk)) for session in context['object_list']]
         context['tally'] = tallies(
             offering_ids=[self.enrollment.offering_id], student_ids=[self.enrollment.student_id],
         ).get((self.enrollment.offering_id, self.enrollment.student_id))

@@ -5,6 +5,8 @@ from django.views.generic import RedirectView, TemplateView
 from accounts.permissions import AdminRequiredMixin, InstructorRequiredMixin, StudentRequiredMixin
 from accounts.roles import Role
 from grades.selectors import current_standing, grading_progress
+from studentrequests.models import StudentRequest
+from studentrequests.selectors import requests_of, reviewable_by
 
 ROLE_HOME = {
     Role.ADMIN: 'dashboard:admin',
@@ -18,8 +20,18 @@ class HomeRedirectView(LoginRequiredMixin, RedirectView):
         return reverse(ROLE_HOME[self.request.user.role])
 
 
+def pending_for_review(user):
+    pending = reviewable_by(user).filter(status=StudentRequest.Status.PENDING)
+    return pending.count(), list(pending[:5])
+
+
 class AdminDashboardView(AdminRequiredMixin, TemplateView):
     template_name = 'dashboard/admin.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['pending_count'], context['pending_requests'] = pending_for_review(self.request.user)
+        return context
 
 
 class InstructorDashboardView(InstructorRequiredMixin, TemplateView):
@@ -28,6 +40,7 @@ class InstructorDashboardView(InstructorRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['grading'] = grading_progress(self.request.user)
+        context['pending_count'], context['pending_requests'] = pending_for_review(self.request.user)
         return context
 
 
@@ -37,4 +50,7 @@ class StudentDashboardView(StudentRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['standing'] = current_standing(self.request.user)
+        context['open_requests'] = list(
+            requests_of(self.request.user.student_profile).filter(status=StudentRequest.Status.PENDING)[:5]
+        )
         return context

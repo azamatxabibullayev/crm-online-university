@@ -20,6 +20,7 @@
         </ul>
       </nav>
       <div class="account">
+        <a href="{% url 'notifications:list' %}">Notifications{% if unread_count %} ({{ unread_count }}){% endif %}</a>
         <a href="{% url 'accounts:profile' %}">{{ user.get_full_name }}</a>
         <form method="post" action="{% url 'accounts:logout' %}">
           {% csrf_token %}

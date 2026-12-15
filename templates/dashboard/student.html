@@ -31,4 +31,18 @@
       <p class="empty">You are not enrolled in any course this term.</p>
     {% endif %}
   </section>
+
+  <section class="block" aria-labelledby="open-requests-heading">
+    <h2 id="open-requests-heading">Pending requests</h2>
+    {% if open_requests %}
+      <ul class="plain-list">
+        {% for item in open_requests %}
+          <li><a href="{% url 'studentrequests:detail' item.pk %}">{{ item.subject }}</a> <span class="help">{{ item.get_kind_display }}</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">You have no pending requests.</p>
+    {% endif %}
+    <p><a href="{% url 'studentrequests:create' %}">New request</a></p>
+  </section>
 {% endblock %}

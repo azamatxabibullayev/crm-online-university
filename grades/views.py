@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.functional import cached_property
@@ -12,7 +12,7 @@ from attendance.views import OwnOfferingMixin
 from core.views import PageContextMixin, SafeDeleteView, SearchListView
 
 from .forms import AssessmentForm, ScoreFormSet
-from .models import Assessment
+from .models import Assessment, Grade
 from .services import results_for
 
 
@@ -169,5 +169,21 @@ class StudentResultsView(StudentRequiredMixin, TemplateView):
             .order_by('-offering__term__start_date', 'offering__course__code')
         )
         results = results_for(enrollments)
-        context['rows'] = [(enrollment, results[enrollment.pk]) for enrollment in enrollments]
+        grades = {
+            (grade.enrollment_id, grade.assessment_id): grade
+            for grade in Grade.objects.filter(enrollment__in=enrollments).annotate(
+                open_requests=Count('requests', filter=Q(requests__status='pending')),
+            )
+        }
+        context['rows'] = [
+            (
+                enrollment,
+                results[enrollment.pk],
+                [
+                    (assessment, score, grades.get((enrollment.pk, assessment.pk)))
+                    for assessment, score in results[enrollment.pk].entries
+                ],
+            )
+            for enrollment in enrollments
+        ]
         return context

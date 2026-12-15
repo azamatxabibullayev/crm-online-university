@@ -1,7 +1,9 @@
 from django import forms
 from django.db import transaction
+from django.urls import reverse
 
 from core.widgets import DateInput
+from notifications.services import notify
 
 from .models import AttendanceRecord, ClassSession
 
@@ -58,6 +60,7 @@ class AttendanceForm(forms.Form):
         existing = {record.enrollment_id: record for record in self.session.records.all()}
         created = []
         changed = []
+        absent = []
         for enrollment in self.enrollments:
             status = self.cleaned_data[self.field_name(enrollment)]
             record = existing.get(enrollment.pk)
@@ -66,5 +69,16 @@ class AttendanceForm(forms.Form):
             elif record.status != status:
                 record.status = status
                 changed.append(record)
+            else:
+                continue
+            if status == AttendanceRecord.Status.ABSENT:
+                absent.append(enrollment.student.user)
         AttendanceRecord.objects.bulk_create(created)
         AttendanceRecord.objects.bulk_update(changed, ['status'])
+        offering = self.session.offering
+        notify(
+            absent,
+            'Marked absent',
+            f'{offering.course.code}, {self.session.date:%d %b %Y}',
+            reverse('attendance:student_detail', kwargs={'offering_pk': offering.pk}),
+        )

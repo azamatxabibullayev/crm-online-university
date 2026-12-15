@@ -4,9 +4,11 @@ from django import forms
 from django.db import transaction
 from django.db.models import Max
 from django.forms import BaseFormSet, formset_factory
+from django.urls import reverse
 from django.utils import timezone
 
 from core.widgets import DateInput
+from notifications.services import notify
 
 from .models import Assessment, Grade
 
@@ -79,7 +81,7 @@ class BaseScoreFormSet(BaseFormSet):
     def save(self):
         assessment = self.assessment
         existing = {grade.enrollment_id: grade for grade in assessment.grades.all()}
-        created, changed, removed = [], [], []
+        created, changed, removed, touched = [], [], [], []
         now = timezone.now()
         for form in self.forms:
             enrollment = form.cleaned_data['enrollment']
@@ -90,13 +92,21 @@ class BaseScoreFormSet(BaseFormSet):
                     removed.append(grade.pk)
             elif grade is None:
                 created.append(Grade(assessment=assessment, enrollment=enrollment, score=score))
+                touched.append(enrollment.student.user)
             elif grade.score != score:
                 grade.score = score
                 grade.updated_at = now
                 changed.append(grade)
+                touched.append(enrollment.student.user)
         Grade.objects.bulk_create(created)
         Grade.objects.bulk_update(changed, ['score', 'updated_at'])
         Grade.objects.filter(pk__in=removed).delete()
+        notify(
+            touched,
+            'New grade',
+            f'{assessment.title}, {assessment.offering.course.code}',
+            reverse('grades:student_results'),
+        )
 
 
 ScoreFormSet = formset_factory(ScoreForm, formset=BaseScoreFormSet, extra=0)

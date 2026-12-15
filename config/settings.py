@@ -48,6 +48,8 @@ INSTALLED_APPS = [
     'academics',
     'attendance',
     'grades',
+    'notifications',
+    'studentrequests',
 ]
 
 MIDDLEWARE = [
@@ -75,6 +77,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'core.context_processors.navigation',
+                'notifications.context_processors.unread',
             ],
         },
     },

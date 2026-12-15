@@ -20,14 +20,21 @@
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th scope="col">Date</th><th scope="col">Topic</th><th scope="col">Status</th></tr>
+          <tr><th scope="col">Date</th><th scope="col">Topic</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
         </thead>
         <tbody>
-          {% for session, status, label in rows %}
+          {% for session, record in rows %}
             <tr>
               <td>{{ session.date|date:"D, j M Y" }}</td>
               <td>{{ session.topic|default:"—" }}</td>
-              <td>{% if status %}<span class="tag tag--{{ status }}">{{ label }}</span>{% else %}<span class="tag">Not marked</span>{% endif %}</td>
+              <td>{% if record %}<span class="tag tag--{{ record.status }}">{{ record.get_status_display }}</span>{% else %}<span class="tag">Not marked</span>{% endif %}</td>
+              <td class="row-actions">
+                {% if record.open_requests %}
+                  <span class="help">Request pending</span>
+                {% elif record.status == 'absent' or record.status == 'late' %}
+                  <a href="{% url 'studentrequests:create' %}?attendance_record={{ record.pk }}">Request excuse</a>
+                {% endif %}
+              </td>
             </tr>
           {% endfor %}
         </tbody>

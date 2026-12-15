@@ -39,11 +39,15 @@ SECTIONS = {
         Section('Grades', (
             Link('Grades', 'grades:offering_list', '/manage/grades/'),
         )),
+        Section('Requests', (
+            Link('Requests', 'studentrequests:review_list', '/review/requests/'),
+        )),
     ),
     Role.INSTRUCTOR: (
         DASHBOARD,
         Section('Teaching', (
             Link('My courses', 'academics:teaching_offerings', '/teaching/'),
+            Link('Requests', 'studentrequests:review_list', '/review/requests/'),
         )),
     ),
     Role.STUDENT: (
@@ -52,6 +56,7 @@ SECTIONS = {
             Link('My courses', 'academics:my_courses'),
             Link('Attendance', 'attendance:student_summary', '/study/attendance/'),
             Link('Grades', 'grades:student_results', '/study/grades/'),
+            Link('Requests', 'studentrequests:my_list', '/study/requests/'),
         )),
     ),
 }
