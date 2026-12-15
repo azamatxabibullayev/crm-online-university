@@ -3,7 +3,10 @@
 {% block title %}Access denied{% endblock %}
 
 {% block content %}
-  <h1>Access denied</h1>
-  <p>You do not have permission to view this page.</p>
-  <p><a href="{% url 'dashboard:home' %}">Back to your dashboard</a></p>
+  <section class="auth">
+    <p class="eyebrow">Error 403</p>
+    <h1>Access denied</h1>
+    <p class="lead">You do not have permission to view this page.</p>
+    <p><a class="button" href="{% url 'accounts:home' %}">Back to your dashboard</a></p>
+  </section>
 {% endblock %}

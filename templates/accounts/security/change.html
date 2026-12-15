@@ -3,11 +3,15 @@
 {% block title %}Change password{% endblock %}
 
 {% block content %}
-  <h1>Change password</h1>
-  <form method="post">
+  <header class="page-header">
+    <h1>Change password</h1>
+  </header>
+  <form method="post" class="form">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Change password</button>
-    <a href="{% url 'accounts:profile' %}">Cancel</a>
+    {% include 'includes/form_fields.html' %}
+    <div class="actions">
+      <button class="button" type="submit">Change password</button>
+      <a class="button button--ghost" href="{% url 'accounts:profile' %}">Cancel</a>
+    </div>
   </form>
 {% endblock %}

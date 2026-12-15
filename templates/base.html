@@ -1,63 +1,79 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} | Online University</title>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="{% static 'css/01-variables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/02-base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/03-layout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/04-components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/05-forms.css' %}">
   {% block head %}{% endblock %}
+  <script src="{% static 'js/app.js' %}" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#content">Skip to content</a>
   <header class="topbar">
-    <a class="brand" href="{% url 'accounts:home' %}">Online University</a>
-    {% if user.is_authenticated %}
-      <nav class="main-nav" aria-label="Main">
-        <ul>
-          {% for section in nav_sections %}
-            <li>
-              <a href="{{ section.url }}"{% if section.active %} aria-current="page"{% endif %}>{{ section.label }}</a>
-            </li>
-          {% endfor %}
-        </ul>
-      </nav>
-      <div class="account">
-        <a href="{% url 'notifications:list' %}">Notifications{% if unread_count %} ({{ unread_count }}){% endif %}</a>
-        <a href="{% url 'accounts:profile' %}">{{ user.get_full_name }}</a>
-        <form method="post" action="{% url 'accounts:logout' %}">
-          {% csrf_token %}
-          <button type="submit">Log out</button>
-        </form>
-      </div>
-    {% else %}
-      <a href="{% url 'accounts:login' %}">Log in</a>
-    {% endif %}
+    <div class="container topbar__inner">
+      <a class="brand" href="{% url 'accounts:home' %}">Online University</a>
+      {% if user.is_authenticated %}
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav class="main-nav" id="site-nav" aria-label="Main">
+          <ul>
+            {% for section in nav_sections %}
+              <li>
+                <a href="{{ section.url }}"{% if section.active %} aria-current="page"{% endif %}>{{ section.label }}</a>
+              </li>
+            {% endfor %}
+          </ul>
+        </nav>
+        <div class="account">
+          <a href="{% url 'notifications:list' %}">Notifications{% if unread_count %} <span class="count">{{ unread_count }}<span class="visually-hidden"> unread</span></span>{% endif %}</a>
+          <a href="{% url 'accounts:profile' %}">{{ user.get_full_name }}</a>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button class="link-button" type="submit">Log out</button>
+          </form>
+        </div>
+      {% else %}
+        <span></span>
+        <a class="button button--ghost" href="{% url 'accounts:login' %}">Log in</a>
+      {% endif %}
+    </div>
   </header>
 
   {% if subnav_links %}
     <nav class="sub-nav" aria-label="Section">
-      <ul>
-        {% for link in subnav_links %}
-          <li>
-            <a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.label }}</a>
-          </li>
-        {% endfor %}
-      </ul>
+      <div class="container">
+        <ul>
+          {% for link in subnav_links %}
+            <li>
+              <a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.label }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
     </nav>
   {% endif %}
 
   {% if messages %}
-    <ul class="messages">
-      {% for message in messages %}
-        <li class="message {{ message.tags }}">{{ message }}</li>
-      {% endfor %}
-    </ul>
+    <div class="container">
+      <ul class="messages" role="status">
+        {% for message in messages %}
+          <li class="message {{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    </div>
   {% endif %}
 
-  <main>
+  <main id="content" class="container" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
 
-  <footer>
-    <p>Online University</p>
+  <footer class="footer">
+    <div class="container"><p>Online University</p></div>
   </footer>
 </body>
 </html>

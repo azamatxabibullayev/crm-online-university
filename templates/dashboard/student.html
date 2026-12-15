@@ -4,8 +4,12 @@
 {% block title %}Student dashboard{% endblock %}
 
 {% block content %}
-  <h1>Student dashboard</h1>
-  <p>Signed in as {{ user.get_full_name }}.</p>
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ user.get_full_name }}</p>
+      <h1>Student dashboard</h1>
+    </div>
+  </header>
 
   <section class="block" aria-labelledby="standing-heading">
     <h2 id="standing-heading">Grades this term</h2>

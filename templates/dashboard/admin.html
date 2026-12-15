@@ -3,8 +3,12 @@
 {% block title %}Administrator dashboard{% endblock %}
 
 {% block content %}
-  <h1>Administrator dashboard</h1>
-  <p>Signed in as {{ user.get_full_name }}.</p>
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ user.get_full_name }}</p>
+      <h1>Administrator dashboard</h1>
+    </div>
+  </header>
 
   {% include 'studentrequests/pending_block.html' %}
 {% endblock %}

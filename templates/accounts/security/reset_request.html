@@ -3,12 +3,16 @@
 {% block title %}Reset password{% endblock %}
 
 {% block content %}
-  <h1>Reset password</h1>
-  <p>Enter your email address and we will send you a link to choose a new password.</p>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Send reset link</button>
-    <a href="{% url 'accounts:login' %}">Back to log in</a>
-  </form>
+  <section class="auth">
+    <h1>Reset password</h1>
+    <p class="lead">Enter your email address and we will send you a link to choose a new password.</p>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {% include 'includes/form_fields.html' %}
+      <div class="actions">
+        <button class="button" type="submit">Send reset link</button>
+        <a class="button button--ghost" href="{% url 'accounts:login' %}">Back to log in</a>
+      </div>
+    </form>
+  </section>
 {% endblock %}
