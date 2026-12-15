@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static ui %}
+
+{% block title %}Analytics{% endblock %}
+
+{% block head %}<link rel="stylesheet" href="{% static 'css/07-analytics.css' %}">{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <h1>Analytics</h1>
+  </header>
+
+  <form method="get" class="filters">
+    <div class="field">
+      <label for="term">Term</label>
+      <select id="term" name="term">
+        <option value="">All terms</option>
+        {% for term in terms %}
+          <option value="{{ term.pk }}"{% if selected_term == term.pk|stringformat:'s' %} selected{% endif %}>{{ term }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button" type="submit">Show</button>
+  </form>
+
+  {% if stats %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Course</th><th scope="col">Group</th><th scope="col">Attendance</th>
+            <th scope="col" class="num">Rate</th><th scope="col" class="num">Average grade</th><th scope="col" class="num">At risk</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in stats %}
+            <tr>
+              <td><a href="{% url 'analytics:offering' item.offering.pk %}">{{ item.offering.course }}</a></td>
+              <td>{{ item.offering.group_name }}</td>
+              <td class="bar-cell"><div class="bar" role="img" aria-label="Attendance {{ item.attendance_rate|percent }}"><span style="width: {{ item.attendance_rate|bar_width }}%"></span></div></td>
+              <td class="num">{{ item.attendance_rate|percent }}</td>
+              <td class="num">{{ item.average_percent|percent }}</td>
+              <td class="num">{{ item.at_risk|length }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="help">At risk means attendance below {{ risk_threshold }}% or a grade of D or F.</p>
+  {% else %}
+    <p class="empty">No offerings found.</p>
+  {% endif %}
+{% endblock %}

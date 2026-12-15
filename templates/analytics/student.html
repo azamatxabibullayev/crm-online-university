@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static ui %}
+
+{% block title %}My analytics{% endblock %}
+
+{% block head %}<link rel="stylesheet" href="{% static 'css/07-analytics.css' %}">{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <h1>My progress</h1>
+  </header>
+
+  <dl class="facts facts--large">
+    <div><dt>Attendance</dt><dd>{{ overall.rate|percent }}</dd></div>
+  </dl>
+
+  {% if rows %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Course</th><th scope="col">Term</th><th scope="col">Attendance</th><th scope="col" class="num">Rate</th>
+            <th scope="col">Grades</th><th scope="col" class="num">Graded work</th><th scope="col">Letter</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>{{ row.enrollment.offering.course }}</td>
+              <td>{{ row.enrollment.offering.term.name }}</td>
+              <td class="bar-cell"><div class="bar" role="img" aria-label="Attendance {{ row.tally.rate|percent }}"><span style="width: {{ row.tally.rate|bar_width }}%"></span></div></td>
+              <td class="num">{{ row.tally.rate|percent }}</td>
+              <td class="bar-cell"><div class="bar" role="img" aria-label="Graded work {{ row.percent|percent }}"><span style="width: {{ row.percent|bar_width }}%"></span></div></td>
+              <td class="num">{{ row.percent|percent }}</td>
+              <td>{{ row.letter|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="help">Attendance below {{ risk_threshold }}% or a grade of D or F puts a course at risk.</p>
+  {% else %}
+    <p class="empty">You are not enrolled in any course yet.</p>
+  {% endif %}
+{% endblock %}

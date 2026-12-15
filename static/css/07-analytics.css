@@ -1,0 +1,41 @@
+.bar {
+  height: 0.9rem;
+  min-width: 6rem;
+  border: 1.5px solid var(--ink);
+  background: var(--white);
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.bar-cell {
+  width: 28%;
+  min-width: 8rem;
+  vertical-align: middle;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 2rem 1fr 3rem;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: var(--rule);
+}
+
+.bars__label {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.bars__value {
+  text-align: right;
+  font-weight: 700;
+}
+
+.bars .bar {
+  height: 1.4rem;
+}

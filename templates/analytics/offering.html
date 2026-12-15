@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static ui %}
+
+{% block title %}Analytics · {{ offering }}{% endblock %}
+
+{% block head %}<link rel="stylesheet" href="{% static 'css/07-analytics.css' %}">{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <div>
+      <p class="eyebrow"><a href="{% url 'analytics:overview' %}">Analytics</a></p>
+      <h1>{{ offering.course.code }} · {{ offering.group_name }}</h1>
+    </div>
+    <div class="page-actions">
+      <a class="button button--ghost" href="{% url 'exports:attendance' offering.pk %}">Attendance CSV</a>
+      <a class="button button--ghost" href="{% url 'exports:gradebook' offering.pk %}">Gradebook CSV</a>
+      <a class="button button--ghost" href="{% url 'exports:students' offering.pk %}">Students CSV</a>
+    </div>
+  </header>
+
+  <dl class="facts facts--large">
+    <div><dt>Attendance</dt><dd>{{ stats.attendance_rate|percent }}</dd></div>
+    <div><dt>Average grade</dt><dd>{{ stats.average_percent|percent }}</dd></div>
+    <div><dt>At risk</dt><dd>{{ stats.at_risk|length }} <span class="help">of {{ stats.rows|length }}</span></dd></div>
+  </dl>
+
+  <section class="block" aria-labelledby="distribution-heading">
+    <h2 id="distribution-heading">Letter grades</h2>
+    <ul class="bars">
+      {% for letter, count in distribution %}
+        <li>
+          <span class="bars__label">{{ letter }}</span>
+          <div class="bar" role="img" aria-label="{{ count }} students with {{ letter }}"><span style="width: {% widthratio count peak 100 %}%"></span></div>
+          <span class="bars__value">{{ count }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="block" aria-labelledby="students-heading">
+    <h2 id="students-heading">Students</h2>
+    {% if stats.rows %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Student</th><th scope="col">ID</th><th scope="col">Attendance</th>
+              <th scope="col" class="num">Rate</th><th scope="col" class="num">Graded work</th><th scope="col">Letter</th><th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in stats.rows %}
+              <tr>
+                <td>{{ row.enrollment.student }}</td>
+                <td>{{ row.enrollment.student.student_number }}</td>
+                <td class="bar-cell"><div class="bar" role="img" aria-label="Attendance {{ row.tally.rate|percent }}"><span style="width: {{ row.tally.rate|bar_width }}%"></span></div></td>
+                <td class="num">{{ row.tally.rate|percent }}</td>
+                <td class="num">{{ row.percent|percent }}</td>
+                <td>{{ row.letter|default:"—" }}</td>
+                <td>{% if row.at_risk %}<span class="tag tag--absent">At risk</span> <span class="help">{{ row.reasons|join:", " }}</span>{% else %}<span class="tag">On track</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="help">At risk means attendance below {{ risk_threshold }}% or a grade of D or F.</p>
+    {% else %}
+      <p class="empty">No students are enrolled in this offering.</p>
+    {% endif %}
+  </section>
+{% endblock %}
