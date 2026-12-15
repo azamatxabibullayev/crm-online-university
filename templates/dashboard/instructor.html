@@ -1,36 +1,65 @@
 {% extends 'base.html' %}
+{% load ui %}
 
 {% block title %}Instructor dashboard{% endblock %}
 
 {% block content %}
   <header class="page-header">
     <div>
-      <p class="eyebrow">{{ user.get_full_name }}</p>
-      <h1>Instructor dashboard</h1>
+      <h1>Dashboard</h1>
+      <p class="page-header__sub">Welcome back, {{ user.first_name|default:user.email }}</p>
+    </div>
+    <div class="page-actions">
+      <a class="button button--secondary" href="{% url 'analytics:overview' %}">{% icon 'bar-chart' 'icon--sm' %}Analytics</a>
     </div>
   </header>
+
+  <div class="grid grid--kpi">
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--brand">{% icon 'book-open' %}</span>
+      <span class="kpi__value">{{ cards|length }}</span>
+      <span class="kpi__label">Offerings</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--info">{% icon 'users' %}</span>
+      <span class="kpi__value">{{ student_count }}</span>
+      <span class="kpi__label">Students</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--warning">{% icon 'award' %}</span>
+      <span class="kpi__value">{{ missing_total }}</span>
+      <span class="kpi__label">Scores missing</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--danger">{% icon 'inbox' %}</span>
+      <span class="kpi__value">{{ pending_count }}</span>
+      <span class="kpi__label">Pending requests</span>
+    </div>
+  </div>
 
   {% include 'schedule/today_block.html' %}
 
   <section class="block" aria-labelledby="grading-heading">
-    <h2 id="grading-heading">Grading this term</h2>
-    {% if grading %}
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th scope="col">Course</th><th scope="col">Group</th><th scope="col" class="num">Assessments</th><th scope="col" class="num">Scores missing</th></tr>
-          </thead>
-          <tbody>
-            {% for offering, components, missing in grading %}
-              <tr>
-                <td><a href="{% url 'grades:gradebook' offering.pk %}">{{ offering.course }}</a></td>
-                <td>{{ offering.group_name }}</td>
-                <td class="num">{{ components }}</td>
-                <td class="num">{{ missing }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+    <h2 id="grading-heading">My offerings</h2>
+    {% if cards %}
+      <div class="grid grid--3">
+        {% for card in cards %}
+          <article class="card offering-card">
+            <div class="card__body">
+              <p class="offering-card__code">{{ card.offering.course.code }} · {{ card.offering.group_name }}</p>
+              <h3><a href="{% url 'academics:teaching_offering' card.offering.pk %}">{{ card.offering.course.name }}</a></h3>
+              <div class="offering-card__stat">
+                <div class="meter"><span>Attendance</span><span class="progress"><span class="progress__fill" style="width: {{ card.stats.attendance_rate|bar_width }}%"></span></span><strong>{{ card.stats.attendance_rate|percent }}</strong></div>
+                <div class="meter"><span>Average grade</span><span class="progress"><span class="progress__fill progress__fill--success" style="width: {{ card.stats.average_percent|bar_width }}%"></span></span><strong>{{ card.stats.average_percent|percent }}</strong></div>
+              </div>
+              <p class="help">{{ card.stats.rows|length }} students · {{ card.missing }} score{{ card.missing|pluralize }} missing</p>
+            </div>
+            <div class="card__foot offering-card__actions">
+              <a class="link-more" href="{% url 'grades:gradebook' card.offering.pk %}">Gradebook</a>
+              <a class="link-more" href="{% url 'attendance:session_list' card.offering.pk %}">Attendance</a>
+            </div>
+          </article>
+        {% endfor %}
       </div>
     {% else %}
       <p class="empty">You have no courses in the current term.</p>

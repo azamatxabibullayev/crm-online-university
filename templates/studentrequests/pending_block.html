@@ -1,3 +1,4 @@
+{% load ui %}
 <section class="block" aria-labelledby="pending-heading">
   <h2 id="pending-heading">Requests to review{% if pending_count %} <span class="count">{{ pending_count }}</span>{% endif %}</h2>
   {% if pending_requests %}
@@ -17,7 +18,7 @@
         </tbody>
       </table>
     </div>
-    <p><a href="{% url 'studentrequests:review_list' %}">All requests</a></p>
+    <p class="block__more"><a class="link-more" href="{% url 'studentrequests:review_list' %}">All requests {% icon 'chevron-right' 'icon--sm' %}</a></p>
   {% else %}
     <p class="empty">No requests are waiting for review.</p>
   {% endif %}

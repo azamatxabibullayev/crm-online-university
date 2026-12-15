@@ -2,12 +2,13 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse
 from django.views.generic import RedirectView, TemplateView
 
-from academics.models import CourseOffering, Term
+from academics.models import CourseOffering, InstructorProfile, StudentProfile, Term
 from accounts.permissions import AdminRequiredMixin, InstructorRequiredMixin, StudentRequiredMixin
 from accounts.roles import Role
-from analytics.selectors import stats_for
+from analytics.selectors import stats_for, student_rows
 from attendance.selectors import Tally
-from grades.selectors import current_standing, grading_progress
+from grades.selectors import grading_progress
+from notifications.models import Notification
 from schedule.selectors import slots_today
 from studentrequests.models import StudentRequest
 from studentrequests.selectors import requests_of, reviewable_by
@@ -29,16 +30,41 @@ def pending_for_review(user):
     return pending.count(), list(pending[:5])
 
 
-def term_health():
-    term = Term.current()
-    if term is None:
-        return {'term': None}
-    stats = stats_for(CourseOffering.objects.filter(term=term).select_related('course', 'term', 'instructor__user'))
+LETTERS = ('A', 'B', 'C', 'D', 'F')
+
+
+def overall_rate(stats):
     total = Tally()
     for item in stats:
         for row in item.rows:
             total = total + row.tally
-    return {'term': term, 'attendance_rate': total.rate, 'at_risk_count': sum(len(item.at_risk) for item in stats)}
+    return total.rate
+
+
+def term_health():
+    term = Term.current()
+    if term is None:
+        return {'term': None}
+    offerings = CourseOffering.objects.filter(term=term).select_related('course', 'term', 'instructor__user')
+    stats = stats_for(offerings)
+    distribution = {letter: 0 for letter in LETTERS}
+    at_risk = []
+    for item in stats:
+        for letter, count in item.distribution.items():
+            distribution[letter] += count
+        at_risk.extend((item.offering, row) for row in item.at_risk)
+    at_risk.sort(key=lambda pair: (pair[1].tally.rate is None, pair[1].tally.rate or 0))
+    peak = max(distribution.values(), default=0)
+    return {
+        'term': term,
+        'offering_count': len(stats),
+        'attendance_rate': overall_rate(stats),
+        'at_risk_count': len(at_risk),
+        'at_risk_rows': at_risk[:6],
+        'distribution': [
+            (letter, count, round(100 * count / peak) if peak else 0) for letter, count in distribution.items()
+        ],
+    }
 
 
 class AdminDashboardView(AdminRequiredMixin, TemplateView):
@@ -48,6 +74,8 @@ class AdminDashboardView(AdminRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context['pending_count'], context['pending_requests'] = pending_for_review(self.request.user)
         context['today_slots'] = slots_today(self.request.user)
+        context['student_count'] = StudentProfile.objects.count()
+        context['instructor_count'] = InstructorProfile.objects.count()
         context.update(term_health())
         return context
 
@@ -57,7 +85,15 @@ class InstructorDashboardView(InstructorRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['grading'] = grading_progress(self.request.user)
+        grading = grading_progress(self.request.user)
+        stats = {item.offering.pk: item for item in stats_for([offering for offering, _, _ in grading])}
+        cards = [
+            {'offering': offering, 'components': components, 'missing': missing, 'stats': stats[offering.pk]}
+            for offering, components, missing in grading
+        ]
+        context['cards'] = cards
+        context['student_count'] = len({row.enrollment.student_id for item in stats.values() for row in item.rows})
+        context['missing_total'] = sum(card['missing'] for card in cards)
         context['today_slots'] = slots_today(self.request.user)
         context['pending_count'], context['pending_requests'] = pending_for_review(self.request.user)
         return context
@@ -68,9 +104,19 @@ class StudentDashboardView(StudentRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['standing'] = current_standing(self.request.user)
-        context['today_slots'] = slots_today(self.request.user)
-        context['open_requests'] = list(
-            requests_of(self.request.user.student_profile).filter(status=StudentRequest.Status.PENDING)[:5]
-        )
+        user = self.request.user
+        term = Term.current()
+        rows = [row for row in student_rows(user.student_profile) if term and row.enrollment.offering.term_id == term.pk]
+        total = Tally()
+        for row in rows:
+            total = total + row.tally
+        percents = [row.percent for row in rows if row.percent is not None]
+        pending = requests_of(user.student_profile).filter(status=StudentRequest.Status.PENDING)
+        context['rows'] = rows
+        context['attendance_rate'] = total.rate
+        context['average_percent'] = round(sum(percents) / len(percents), 1) if percents else None
+        context['pending_total'] = pending.count()
+        context['open_requests'] = list(pending[:5])
+        context['recent_notifications'] = list(Notification.objects.filter(recipient=user)[:4])
+        context['today_slots'] = slots_today(user)
         return context

@@ -6,49 +6,94 @@
 {% block content %}
   <header class="page-header">
     <div>
-      <p class="eyebrow">{{ user.get_full_name }}</p>
-      <h1>Student dashboard</h1>
+      <h1>Dashboard</h1>
+      <p class="page-header__sub">Welcome back, {{ user.first_name|default:user.email }}</p>
+    </div>
+    <div class="page-actions">
+      <a class="button" href="{% url 'studentrequests:create' %}">{% icon 'plus' 'icon--sm' %}New request</a>
     </div>
   </header>
+
+  <div class="grid grid--kpi">
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--success">{% icon 'clipboard-check' %}</span>
+      <span class="kpi__value">{{ attendance_rate|percent }}</span>
+      <span class="kpi__label">Attendance</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--brand">{% icon 'award' %}</span>
+      <span class="kpi__value">{{ average_percent|percent }}</span>
+      <span class="kpi__label">Average grade</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--info">{% icon 'book-open' %}</span>
+      <span class="kpi__value">{{ rows|length }}</span>
+      <span class="kpi__label">Courses</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--warning">{% icon 'inbox' %}</span>
+      <span class="kpi__value">{{ pending_total }}</span>
+      <span class="kpi__label">Pending requests</span>
+    </div>
+  </div>
 
   {% include 'schedule/today_block.html' %}
 
   <section class="block" aria-labelledby="standing-heading">
-    <h2 id="standing-heading">Grades this term</h2>
-    {% if standing %}
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th scope="col">Course</th><th scope="col" class="num">Graded work</th><th scope="col">Letter</th></tr>
-          </thead>
-          <tbody>
-            {% for enrollment, result in standing %}
-              <tr>
-                <td>{{ enrollment.offering.course }}</td>
-                <td class="num">{{ result.graded_percent|percent }}</td>
-                <td>{{ result.letter|default:"—" }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+    <h2 id="standing-heading">My courses</h2>
+    {% if rows %}
+      <div class="grid grid--3">
+        {% for row in rows %}
+          <article class="card offering-card">
+            <div class="card__body">
+              <div class="offering-card__top">
+                <p class="offering-card__code">{{ row.enrollment.offering.course.code }}</p>
+                {% if row.letter %}<span class="grade grade--{{ row.letter }}">{{ row.letter }}</span>{% endif %}
+              </div>
+              <h3>{{ row.enrollment.offering.course.name }}</h3>
+              <div class="offering-card__stat">
+                <div class="meter"><span>Attendance</span><span class="progress"><span class="progress__fill" style="width: {{ row.tally.rate|bar_width }}%"></span></span><strong>{{ row.tally.rate|percent }}</strong></div>
+                <div class="meter"><span>Grade</span><span class="progress"><span class="progress__fill progress__fill--success" style="width: {{ row.percent|bar_width }}%"></span></span><strong>{{ row.percent|percent }}</strong></div>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
       </div>
-      <p><a href="{% url 'grades:student_results' %}">All grades</a></p>
+      <p class="block__more"><a class="link-more" href="{% url 'grades:student_results' %}">All grades {% icon 'chevron-right' 'icon--sm' %}</a></p>
     {% else %}
       <p class="empty">You are not enrolled in any course this term.</p>
     {% endif %}
   </section>
 
-  <section class="block" aria-labelledby="open-requests-heading">
-    <h2 id="open-requests-heading">Pending requests</h2>
-    {% if open_requests %}
-      <ul class="plain-list">
-        {% for item in open_requests %}
-          <li><a href="{% url 'studentrequests:detail' item.pk %}">{{ item.subject }}</a> <span class="help">{{ item.get_kind_display }}</span></li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p class="empty">You have no pending requests.</p>
-    {% endif %}
-    <p><a href="{% url 'studentrequests:create' %}">New request</a></p>
-  </section>
+  <div class="grid grid--2">
+    <section class="block" aria-labelledby="open-requests-heading">
+      <h2 id="open-requests-heading">Pending requests</h2>
+      {% if open_requests %}
+        <ul class="card list-card plain-list">
+          {% for item in open_requests %}
+            <li><a href="{% url 'studentrequests:detail' item.pk %}">{{ item.subject }}</a><span class="tag tag--pending">{{ item.get_kind_display }}</span></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">You have no pending requests.</p>
+      {% endif %}
+    </section>
+
+    <section class="block" aria-labelledby="recent-heading">
+      <h2 id="recent-heading">Recent notifications</h2>
+      {% if recent_notifications %}
+        <ul class="card list-card plain-list">
+          {% for item in recent_notifications %}
+            <li>
+              <span>{{ item.title }}{% if not item.is_read %} <span class="dot" aria-label="Unread"></span>{% endif %}</span>
+              <span class="help">{{ item.created_at|date:"j M" }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="block__more"><a class="link-more" href="{% url 'notifications:list' %}">All notifications {% icon 'chevron-right' 'icon--sm' %}</a></p>
+      {% else %}
+        <p class="empty">No notifications yet.</p>
+      {% endif %}
+    </section>
+  </div>
 {% endblock %}

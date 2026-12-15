@@ -6,20 +6,93 @@
 {% block content %}
   <header class="page-header">
     <div>
-      <p class="eyebrow">{{ user.get_full_name }}</p>
-      <h1>Administrator dashboard</h1>
+      <h1>Overview</h1>
+      <p class="page-header__sub">{% if term %}{{ term.name }}{% else %}No current term{% endif %}</p>
+    </div>
+    <div class="page-actions">
+      <a class="button button--secondary" href="{% url 'analytics:overview' %}">{% icon 'bar-chart' 'icon--sm' %}Analytics</a>
     </div>
   </header>
 
-  {% if term %}
-    <dl class="facts facts--large">
-      <div><dt>Attendance, {{ term.name }}</dt><dd>{{ attendance_rate|percent }}</dd></div>
-      <div><dt>Students at risk</dt><dd>{{ at_risk_count }}</dd></div>
-    </dl>
-    <p><a href="{% url 'analytics:overview' %}">Open analytics</a></p>
-  {% endif %}
+  <div class="grid grid--kpi">
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--brand">{% icon 'graduation-cap' %}</span>
+      <span class="kpi__value">{{ student_count }}</span>
+      <span class="kpi__label">Students</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--info">{% icon 'briefcase' %}</span>
+      <span class="kpi__value">{{ instructor_count }}</span>
+      <span class="kpi__label">Instructors</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi__icon">{% icon 'book-open' %}</span>
+      <span class="kpi__value">{{ offering_count|default:0 }}</span>
+      <span class="kpi__label">Offerings this term</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--success">{% icon 'clipboard-check' %}</span>
+      <span class="kpi__value">{{ attendance_rate|percent }}</span>
+      <span class="kpi__label">Attendance</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi__icon kpi__icon--warning">{% icon 'inbox' %}</span>
+      <span class="kpi__value">{{ pending_count }}</span>
+      <span class="kpi__label">Pending requests</span>
+    </div>
+  </div>
 
-  {% include 'schedule/today_block.html' %}
+  <div class="grid grid--main">
+    <div class="stack">
+      {% include 'schedule/today_block.html' %}
 
-  {% include 'studentrequests/pending_block.html' %}
+      {% if term %}
+        <section class="block" aria-labelledby="risk-heading">
+          <h2 id="risk-heading">Students at risk{% if at_risk_count %} <span class="count">{{ at_risk_count }}</span>{% endif %}</h2>
+          {% if at_risk_rows %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th scope="col">Student</th><th scope="col">Course</th><th scope="col" class="num">Attendance</th><th scope="col">Grade</th></tr>
+                </thead>
+                <tbody>
+                  {% for offering, row in at_risk_rows %}
+                    <tr>
+                      <td>{{ row.enrollment.student }}</td>
+                      <td>{{ offering.course.code }}</td>
+                      <td class="num">{{ row.tally.rate|percent }}</td>
+                      <td>{% if row.letter %}<span class="grade grade--{{ row.letter }}">{{ row.letter }}</span>{% else %}—{% endif %}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="empty">No students are at risk.</p>
+          {% endif %}
+        </section>
+      {% endif %}
+    </div>
+
+    <div class="stack">
+      {% if term %}
+        <section class="block" aria-labelledby="dist-heading">
+          <h2 id="dist-heading">Grade distribution</h2>
+          <div class="card card__body">
+            <ol class="hbars plain-list">
+              {% for letter, count, width in distribution %}
+                <li class="hbar">
+                  <span class="grade grade--{{ letter }}">{{ letter }}</span>
+                  <span class="hbar__track"><span class="hbar__fill hbar__fill--{{ letter }}" style="width: {{ width }}%"></span></span>
+                  <span class="hbar__value">{{ count }}</span>
+                </li>
+              {% endfor %}
+            </ol>
+          </div>
+        </section>
+      {% endif %}
+
+      {% include 'studentrequests/pending_block.html' %}
+    </div>
+  </div>
 {% endblock %}

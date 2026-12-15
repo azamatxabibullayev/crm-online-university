@@ -1,26 +1,24 @@
+{% load ui %}
 <section class="block" aria-labelledby="today-heading">
   <h2 id="today-heading">Today's classes</h2>
   {% if today_slots %}
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th scope="col">Time</th><th scope="col">Course</th><th scope="col">Group</th><th scope="col">Room</th>{% if user.role != 'instructor' %}<th scope="col">Instructor</th>{% endif %}</tr>
-        </thead>
-        <tbody>
-          {% for slot in today_slots %}
-            <tr>
-              <td>{{ slot.start_time|time:"H:i" }}–{{ slot.end_time|time:"H:i" }}</td>
-              <td>{{ slot.offering.course }}</td>
-              <td>{{ slot.offering.group_name }}</td>
-              <td>{{ slot.room }}</td>
-              {% if user.role != 'instructor' %}<td>{{ slot.offering.instructor }}</td>{% endif %}
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+    <ul class="class-list">
+      {% for slot in today_slots %}
+        <li class="class-item">
+          <div class="class-item__time">
+            <strong>{{ slot.start_time|time:"H:i" }}</strong>
+            <span>{{ slot.end_time|time:"H:i" }}</span>
+          </div>
+          <div class="class-item__body">
+            <p class="class-item__title">{{ slot.offering.course.name }}</p>
+            <p class="class-item__meta">{{ slot.offering.course.code }} · {{ slot.offering.group_name }}</p>
+            <p class="class-item__meta">{% icon 'map-pin' 'icon--sm' %}{{ slot.room }}{% if user.role != 'instructor' %} · {{ slot.offering.instructor }}{% endif %}</p>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
   {% else %}
     <p class="empty">No classes today.</p>
   {% endif %}
-  <p><a href="{% url 'schedule:week' %}">Weekly schedule</a></p>
+  <p class="block__more"><a class="link-more" href="{% url 'schedule:week' %}">Weekly schedule {% icon 'chevron-right' 'icon--sm' %}</a></p>
 </section>
