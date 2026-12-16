@@ -10,11 +10,13 @@ Stack: Django 5.2, PostgreSQL / SQLite, plain CSS and vanilla JS, Docker.
 
 ### Desktop
 
-<p align="center"><img src="docs/screenshots/desktop.png" alt="Admin dashboard" width="100%"></p>
+<img width="1440" height="900" alt="02-admin-dashboard" src="https://github.com/user-attachments/assets/1b469c26-9ead-46b2-823f-cea110f8d473" />
+
 
 ### Mobile
 
-<p align="center"><img src="docs/screenshots/mobile.png" alt="Student dashboard on mobile" width="300"></p>
+<img width="780" height="1688" alt="02-student-dashboard" src="https://github.com/user-attachments/assets/d6ae1db6-4cd4-46ad-bedc-88f829bb82ca" />
+
 
 ## How to run
 
