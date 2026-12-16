@@ -481,6 +481,26 @@ body:has(.sticky-bar) .content {
     transition: none;
   }
 
+  .nav-group {
+    margin-top: var(--s-3);
+  }
+
+  .nav-link {
+    min-height: 36px;
+  }
+
+  .sidebar__nav {
+    padding-top: 0;
+  }
+
+  .sidebar__head {
+    height: 52px;
+  }
+
+  .user-card {
+    min-height: 48px;
+  }
+
   .sidebar__close,
   .topbar__menu,
   .tabbar,
