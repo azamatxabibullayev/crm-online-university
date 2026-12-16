@@ -45,7 +45,9 @@ class OverviewView(LoginRequiredMixin, TemplateView):
         stats = stats_for(offerings.order_by('-term__start_date', 'course__code', 'group_name'))
         total = Tally()
         percents = []
+        risky = set()
         for item in stats:
+            risky.update(row.enrollment.student_id for row in item.at_risk)
             percents.extend(row.percent for row in item.rows if row.percent is not None)
             for row in item.rows:
                 total = total + row.tally
@@ -55,7 +57,7 @@ class OverviewView(LoginRequiredMixin, TemplateView):
             'students': sum(len(item.rows) for item in stats),
             'attendance': total.rate,
             'average': round(sum(percents) / len(percents), 1) if percents else None,
-            'at_risk': sum(len(item.at_risk) for item in stats),
+            'at_risk': len(risky),
         }
         context['terms'] = terms
         context['selected_term'] = selected

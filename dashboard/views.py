@@ -48,18 +48,32 @@ def term_health():
     offerings = CourseOffering.objects.filter(term=term).select_related('course', 'term', 'instructor__user')
     stats = stats_for(offerings)
     distribution = {letter: 0 for letter in LETTERS}
-    at_risk = []
+    risky = {}
     for item in stats:
         for letter, count in item.distribution.items():
             distribution[letter] += count
-        at_risk.extend((item.offering, row) for row in item.at_risk)
-    at_risk.sort(key=lambda pair: (pair[1].tally.rate is None, pair[1].tally.rate or 0))
+        for row in item.at_risk:
+            entry = risky.setdefault(row.enrollment.student_id, {'student': row.enrollment.student, 'courses': [], 'rates': [], 'letters': []})
+            entry['courses'].append(item.offering.course.code)
+            if row.tally.rate is not None:
+                entry['rates'].append(row.tally.rate)
+            if row.letter:
+                entry['letters'].append(row.letter)
+    at_risk = []
+    for entry in risky.values():
+        at_risk.append({
+            'student': entry['student'],
+            'courses': ', '.join(sorted(set(entry['courses']))),
+            'rate': min(entry['rates']) if entry['rates'] else None,
+            'letter': max(entry['letters'], key=LETTERS.index) if entry['letters'] else None,
+        })
+    at_risk.sort(key=lambda entry: (entry['rate'] is None, entry['rate'] or 0))
     peak = max(distribution.values(), default=0)
     return {
         'term': term,
         'offering_count': len(stats),
         'attendance_rate': overall_rate(stats),
-        'at_risk_count': len(at_risk),
+        'at_risk_count': len(risky),
         'at_risk_rows': at_risk[:6],
         'distribution': [
             (letter, count, round(100 * count / peak) if peak else 0) for letter, count in distribution.items()

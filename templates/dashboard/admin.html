@@ -53,15 +53,15 @@
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr><th scope="col">Student</th><th scope="col">Course</th><th scope="col" class="num">Attendance</th><th scope="col">Grade</th></tr>
+                  <tr><th scope="col">Student</th><th scope="col">Courses</th><th scope="col" class="num">Lowest attendance</th><th scope="col">Lowest grade</th></tr>
                 </thead>
                 <tbody>
-                  {% for offering, row in at_risk_rows %}
+                  {% for entry in at_risk_rows %}
                     <tr>
-                      <td>{{ row.enrollment.student }}</td>
-                      <td>{{ offering.course.code }}</td>
-                      <td class="num">{{ row.tally.rate|percent }}</td>
-                      <td>{% if row.letter %}<span class="grade grade--{{ row.letter }}">{{ row.letter }}</span>{% else %}—{% endif %}</td>
+                      <td>{{ entry.student }}</td>
+                      <td>{{ entry.courses }}</td>
+                      <td class="num">{{ entry.rate|percent }}</td>
+                      <td>{% if entry.letter %}<span class="grade grade--{{ entry.letter }}">{{ entry.letter }}</span>{% else %}—{% endif %}</td>
                     </tr>
                   {% endfor %}
                 </tbody>
