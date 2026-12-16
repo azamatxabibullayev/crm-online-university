@@ -43,9 +43,9 @@
         <div class="chart__axis" aria-hidden="true"><span>{{ peak }}</span><span>{% widthratio peak 2 1 %}</span><span>0</span></div>
         <ul class="chart__bars plain-list">
           {% for letter, count in distribution %}
-            <li class="chart__col">
+            <li class="chart__col" style="--v: {% widthratio count peak 100 %}">
               <span class="chart__value">{{ count }}</span>
-              <span class="chart__bar chart__bar--{{ letter }}"><span style="height: {% widthratio count peak 100 %}%"></span></span>
+              <span class="chart__bar chart__bar--{{ letter }}"></span>
               <span class="chart__label">{{ letter }}</span>
             </li>
           {% endfor %}

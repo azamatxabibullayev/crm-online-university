@@ -52,9 +52,9 @@
           <div class="chart__axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
           <ul class="chart__bars plain-list">
             {% for item in stats %}
-              <li class="chart__col">
+              <li class="chart__col" style="--v: {{ item.attendance_rate|bar_width }}">
                 <span class="chart__value">{{ item.attendance_rate|percent }}</span>
-                <span class="chart__bar"><span style="height: {{ item.attendance_rate|bar_width }}%"></span></span>
+                <span class="chart__bar"></span>
                 <span class="chart__label">{{ item.offering.course.code }}</span>
               </li>
             {% endfor %}

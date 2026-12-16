@@ -196,7 +196,7 @@
 }
 
 .chart {
-  padding: var(--s-5) var(--s-4) var(--s-4);
+  padding: var(--s-4);
 }
 
 .chart__plot {
@@ -206,92 +206,107 @@
   height: 15rem;
 }
 
+.chart {
+  --pad: 1.5rem;
+}
+
 .chart__axis {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1.25rem 0 1.5rem;
+  position: relative;
   color: var(--n-500);
   font-size: var(--t-xs);
-  text-align: right;
+}
+
+.chart__axis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  line-height: 1;
+}
+
+.chart__axis span:nth-child(1) {
+  top: var(--pad);
+}
+
+.chart__axis span:nth-child(2) {
+  top: 50%;
+}
+
+.chart__axis span:nth-child(3) {
+  top: calc(100% - var(--pad));
 }
 
 .chart__bars {
+  position: relative;
   display: flex;
-  align-items: stretch;
   gap: var(--s-2);
   height: 100%;
-  border-bottom: var(--border);
-  background: repeating-linear-gradient(to bottom, var(--n-100) 0, var(--n-100) 1px, transparent 1px, transparent 25%);
   overflow-x: auto;
+  background:
+    linear-gradient(var(--n-200), var(--n-200)) 0 var(--pad) / 100% 1px no-repeat,
+    linear-gradient(var(--n-200), var(--n-200)) 0 50% / 100% 1px no-repeat,
+    linear-gradient(var(--n-300), var(--n-300)) 0 calc(100% - var(--pad)) / 100% 1px no-repeat;
 }
 
 .chart__col {
   position: relative;
-  display: flex;
   flex: 1 0 2.75rem;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
   min-width: 0;
-}
-
-.chart__value {
-  margin-bottom: var(--s-1);
-  color: var(--n-700);
-  font-size: var(--t-xs);
-  font-weight: 600;
+  height: 100%;
 }
 
 .chart__bar {
-  display: flex;
-  align-items: flex-end;
-  flex: 1;
-  width: 100%;
-  max-width: 2.75rem;
-  margin-bottom: 1.5rem;
-}
-
-.chart__bar > span {
-  display: block;
-  width: 100%;
-  min-height: 2px;
+  position: absolute;
+  left: 50%;
+  bottom: var(--pad);
+  width: min(100%, 2.75rem);
+  height: calc((100% - 2 * var(--pad)) * var(--v) / 100);
+  transform: translateX(-50%);
   border-radius: var(--r-sm) var(--r-sm) 0 0;
   background: #2563eb;
 }
 
-.chart__bar--A > span,
-.chart__bar--B > span {
+.chart__bar--A,
+.chart__bar--B {
   background: #16a34a;
 }
 
-.chart__bar--C > span {
+.chart__bar--C {
   background: #2563eb;
 }
 
-.chart__bar--D > span {
+.chart__bar--D {
   background: #d97706;
 }
 
-.chart__bar--F > span {
+.chart__bar--F {
   background: #dc2626;
+}
+
+.chart__value {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--pad) + (100% - 2 * var(--pad)) * var(--v) / 100 + 4px);
+  color: var(--n-700);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
 }
 
 .chart__label {
   position: absolute;
+  left: 0;
+  right: 0;
   bottom: 0;
-  height: 1.5rem;
-  max-width: 100%;
+  height: var(--pad);
   padding-top: var(--s-1);
   overflow: hidden;
   color: var(--n-500);
   font-size: var(--t-xs);
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.chart__col {
-  padding-bottom: 0;
 }
 
 .bar-cell {
