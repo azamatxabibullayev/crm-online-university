@@ -39,7 +39,7 @@ class AdminFormMixin(AdminRequiredMixin, PageContextMixin, SuccessMessageMixin):
 
 
 class ProgramListView(AdminRequiredMixin, SearchListView):
-    queryset = Program.objects.annotate(course_count=Count('courses', distinct=True), student_count=Count('students', distinct=True))
+    queryset = Program.objects.annotate(course_count=Count('courses', distinct=True), student_count=Count('students', distinct=True)).order_by('name')
     template_name = 'academics/program_list.html'
     search_fields = ('code', 'name')
 
@@ -137,7 +137,7 @@ class TermDeleteView(AdminRequiredMixin, SafeDeleteView):
 class OfferingListView(AdminRequiredMixin, SearchListView):
     queryset = CourseOffering.objects.select_related(
         'course', 'course__program', 'term', 'instructor__user',
-    ).annotate(enrolled=Count('enrollments'))
+    ).annotate(enrolled=Count('enrollments')).order_by('-term__start_date', 'course__code', 'group_name')
     template_name = 'academics/offering_list.html'
     search_fields = ('course__code', 'course__name', 'group_name')
     filter_params = {
@@ -233,7 +233,7 @@ class EnrollmentRemoveView(AdminRequiredMixin, SafeDeleteView):
 
 
 class InstructorListView(AdminRequiredMixin, SearchListView):
-    queryset = InstructorProfile.objects.select_related('user').annotate(offering_count=Count('offerings'))
+    queryset = InstructorProfile.objects.select_related('user').annotate(offering_count=Count('offerings')).order_by('user__last_name', 'user__first_name')
     template_name = 'academics/instructor_list.html'
     search_fields = ('user__first_name', 'user__last_name', 'user__email', 'department', 'position')
 
@@ -354,7 +354,7 @@ class TeachingOfferingListView(InstructorRequiredMixin, SearchListView):
     def get_queryset(self):
         queryset = CourseOffering.objects.filter(instructor__user=self.request.user).select_related(
             'course', 'term',
-        ).annotate(enrolled=Count('enrollments'))
+        ).annotate(enrolled=Count('enrollments')).order_by('-term__start_date', 'course__code', 'group_name')
         if 'term' not in self.request.GET and self.current_term:
             queryset = queryset.filter(term=self.current_term)
         return self.apply_filters(queryset)

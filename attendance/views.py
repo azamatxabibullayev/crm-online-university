@@ -49,7 +49,7 @@ class SessionListView(OwnOfferingMixin, ListView):
     paginate_by = 20
 
     def get_queryset(self):
-        return ClassSession.objects.filter(offering=self.offering).annotate(marked=Count('records'))
+        return ClassSession.objects.filter(offering=self.offering).annotate(marked=Count('records')).order_by('-date')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
