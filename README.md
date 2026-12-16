@@ -6,6 +6,9 @@ A CRM for an online university with three roles: administrator, instructor and s
 
 Stack: Django 5.2, PostgreSQL / SQLite, plain CSS and vanilla JS, Docker.
 
+
+## Screenshots
+
 ### Desktop
 
 <p align="center"><img src="https://github.com/user-attachments/assets/1b469c26-9ead-46b2-823f-cea110f8d473" alt="Admin dashboard" width="100%"></p>
