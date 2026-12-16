@@ -212,6 +212,8 @@ class OfferingEnrollView(AdminRequiredMixin, View):
         messages.success(request, f'Enrolled {result.enrolled} student(s).')
         if result.already_enrolled:
             messages.info(request, f'{result.already_enrolled} student(s) were already enrolled.')
+        if result.conflicts:
+            messages.warning(request, f'{result.conflicts} student(s) were skipped because their schedule overlaps with this offering.')
         if result.no_seat:
             messages.warning(request, f'{result.no_seat} student(s) could not be enrolled because the offering is full.')
         return redirect('academics:offering_detail', pk=pk)

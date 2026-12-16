@@ -3,6 +3,8 @@ from django.db import models
 
 from academics.models import CourseOffering
 
+from .conflicts import slot_conflicts
+
 
 class ScheduleSlot(models.Model):
     class Weekday(models.IntegerChoices):
@@ -44,3 +46,9 @@ class ScheduleSlot(models.Model):
             raise ValidationError('The instructor already teaches another class at that time.')
         if self.room and overlapping.filter(room__iexact=self.room).exists():
             raise ValidationError(f'Room {self.room} is already booked at that time.')
+        count, courses = slot_conflicts(self.offering, self.weekday, self.start_time, self.end_time)
+        if count:
+            raise ValidationError(
+                f'{count} enrolled student{"s" if count != 1 else ""} already ha{"ve" if count != 1 else "s"} '
+                f'a class at that time: {", ".join(courses)}.'
+            )
